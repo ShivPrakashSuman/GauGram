@@ -1,0 +1,473 @@
+/* GauGram Admin Dashboard — luxury dark theme */
+.dashboard-root {
+  --dash-bg: #0a0a0a;
+  --dash-surface: #111111;
+  --dash-card: rgba(255, 255, 255, 0.04);
+  --dash-border: rgba(255, 255, 255, 0.08);
+  --dash-accent: #ff5917;
+  --dash-text: #f5f5f5;
+  --dash-muted: #9ca3af;
+  --dash-sidebar-w: 260px;
+  min-height: 100vh;
+  background: var(--dash-bg);
+  color: var(--dash-text);
+  font-family: "Poppins", system-ui, sans-serif;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+.dashboard-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--dash-sidebar-w);
+  height: 100vh;
+  height: 100dvh;
+  background: var(--dash-surface);
+  border-right: 1px solid var(--dash-border);
+  z-index: 50;
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  transform: translateX(-100%);
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-sidebar::-webkit-scrollbar {
+  width: 1px;
+  /* scrollbar width */
+}
+
+.dashboard-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dashboard-sidebar::-webkit-scrollbar-thumb {
+  background: var(--dash-accent);
+  /* apna color */
+  border-radius: 10px;
+}
+
+.dashboard-sidebar.is-open {
+  transform: translateX(0);
+}
+
+@media (min-width: 1024px) {
+  .dashboard-sidebar {
+    transform: translateX(0);
+  }
+}
+
+.dashboard-main {
+  margin-left: 0;
+  min-height: 100vh;
+  min-width: 0;
+  /* width: 100%; */
+  transition: margin-left 0.3s ease;
+  overflow-x: hidden;
+}
+
+@media (min-width: 1024px) {
+  .dashboard-main {
+    margin-left: var(--dash-sidebar-w);
+  }
+}
+
+.dashboard-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 40;
+}
+
+.dash-card {
+  background: var(--dash-card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--dash-border);
+  min-width: 0;
+  border-radius: 4px;
+  padding: 0.6rem;
+}
+
+.dash-stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--dash-accent);
+}
+
+.dash-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  color: var(--dash-muted);
+  text-decoration: none;
+  transition: all 0.2s;
+  font-size: 0.9rem;
+}
+
+.dash-nav-link:hover,
+.dash-nav-link.active {
+  background: rgba(255, 89, 23, 0.15);
+  color: var(--dash-accent);
+}
+
+.dash-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+.dash-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+.dash-table thead {
+  background: var(--dash-surface);
+}
+
+.dash-table th,
+.dash-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--dash-border);
+}
+
+.dash-table th {
+  color: var(--dash-muted);
+  font-weight: 500;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.dash-btn-primary {
+  background: var(--dash-accent);
+  color: #fff;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.dash-btn-primary:hover {
+  background: #e04d12;
+}
+
+.dash-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dash-btn-ghost {
+  background: transparent;
+  color: var(--dash-muted);
+  border: 1px solid var(--dash-border);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.dash-btn-ghost:hover:not(:disabled) {
+  border-color: var(--dash-accent);
+  color: var(--dash-accent);
+}
+
+.dash-btn-danger {
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.dash-btn-danger:disabled {
+  opacity: 0.5;
+}
+
+.dash-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--dash-surface);
+  border: 1px solid var(--dash-border);
+  color: var(--dash-text);
+  font-size: 0.875rem;
+}
+
+.dash-input:focus {
+  outline: none;
+  border-color: var(--dash-accent);
+}
+
+select.dash-input:focus,
+.form-control.dash-input:focus,
+.form-select.dash-input:focus,
+textarea.dash-input:focus,
+input.dash-input:focus {
+  outline: none;
+  color: var(--dash-text);
+  border-color: var(--dash-accent);
+  background: var(--dash-surface);
+}
+
+.dash-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--dash-muted);
+  margin-bottom: 0.35rem;
+}
+
+.dash-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.dash-modal {
+  background: #1a1a1a;
+  border: 1px solid var(--dash-border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  max-width: 420px;
+  width: 100%;
+}
+
+.dash-form-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .dash-form-grid.cols-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dash-card {
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+}
+
+.dash-skeleton {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.04) 75%);
+  background-size: 200% 100%;
+  animation: dash-shimmer 1.2s infinite;
+}
+
+@keyframes dash-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.dash-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.dash-badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.dash-badge-success {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+.dash-badge-warning {
+  background: rgba(234, 179, 8, 0.15);
+  color: #facc15;
+}
+
+.dash-badge-danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+.dash-checkbox {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--dash-accent);
+  cursor: pointer;
+}
+
+html[data-dashboard-theme="light"] .dashboard-root {
+  --dash-bg: #f4f1ea;
+  --dash-surface: #ffffff;
+  --dash-card: rgba(0, 0, 0, 0.03);
+  --dash-border: rgba(0, 0, 0, 0.1);
+  --dash-text: #1a1a1a;
+  --dash-muted: #6b7280;
+}
+
+html[data-dashboard-theme="light"] .dashboard-root header {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+html[data-dashboard-theme="light"] .dashboard-sidebar {
+  background: #fff;
+}
+
+@media (max-width: 575px) {
+  h5 {
+    font-size: 14px;
+  }
+
+  h3 {
+    font-size: calc(1rem + .6vw);
+  }
+}
+/* ------------------------------------------------------------------ mobile
+ *
+ * The admin was built for a desk: 24px of page padding either side of a 390px
+ * phone is 12% of the screen gone before any data appears, and 16px table text
+ * makes every column wider than it needs to be. Below 768px everything steps
+ * down a size and the corners soften, so the same screens stay usable on a
+ * phone at the counter.
+ */
+@media (max-width: 767.98px) {
+  .dashboard-root {
+    font-size: 15px;
+  }
+
+  .dashboard-main > main {
+    padding: 0.75rem !important;
+  }
+
+  .dash-card {
+    padding: 0.85rem;
+    border-radius: 12px;
+  }
+
+  .dash-stat-value {
+    font-size: 1.35rem;
+    line-height: 1.15;
+  }
+
+  /* Data tables: the win is mostly in the cell padding, not the type. The 600px
+     floor was holding narrow tables wider than their own content needed. */
+  .dash-table {
+    font-size: 0.8rem;
+    min-width: 480px;
+  }
+
+  .dash-table th,
+  .dash-table td {
+    padding: 0.5rem 0.6rem;
+    white-space: nowrap;
+  }
+
+  .dash-table th {
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
+  }
+
+  .dash-btn-primary,
+  .dash-btn-ghost {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.85rem;
+    border-radius: 10px;
+  }
+
+  .dash-input,
+  .dash-select,
+  select.dash-input {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 10px;
+  }
+
+  .dash-label {
+    font-size: 0.78rem;
+  }
+
+  .dash-badge {
+    font-size: 0.68rem;
+    padding: 0.15rem 0.45rem;
+  }
+
+  /* Page headings were desktop-sized and pushed the first row below the fold. */
+  .dashboard-main h1,
+  .dashboard-main .dash-page-title {
+    font-size: 1.15rem;
+  }
+
+  .dashboard-main h2 {
+    font-size: 1.02rem;
+  }
+
+  .dashboard-main h3,
+  .dashboard-main h4,
+  .dashboard-main h5 {
+    font-size: 0.95rem;
+  }
+
+  /* Tighten the gaps Tailwind's utilities set for desktop. */
+  .dashboard-main .gap-4 {
+    gap: 0.6rem;
+  }
+
+  .dashboard-main .gap-6 {
+    gap: 0.85rem;
+  }
+
+  .dashboard-main .space-y-6 > * + * {
+    margin-top: 0.85rem;
+  }
+
+  .dashboard-main .p-4 {
+    padding: 0.75rem;
+  }
+
+  .dashboard-main .mb-6 {
+    margin-bottom: 0.85rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .dashboard-main > main {
+    padding: 0.55rem !important;
+  }
+
+  .dash-card {
+    padding: 0.7rem;
+  }
+
+  .dash-stat-value {
+    font-size: 1.2rem;
+  }
+
+  .dash-table {
+    font-size: 0.75rem;
+  }
+
+  .dash-table th,
+  .dash-table td {
+    padding: 0.42rem 0.5rem;
+  }
+}

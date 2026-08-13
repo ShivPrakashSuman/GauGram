@@ -1,0 +1,161 @@
+/*=== Common CSS =====*/
+
+a:hover,
+a.active {
+   text-decoration: none;
+   color: inherit;
+}
+
+a:focus,
+button:focus {
+   outline: 1px dotted;
+   outline-offset: -2px;
+}
+
+.nav-link:focus-visible,
+.btn:focus-visible {
+   box-shadow: none;
+   color: var(--bd-white);
+   background: var(--dark-3);
+   outline: 1px dotted;
+}
+
+a {
+   text-decoration: none;
+   color: var(--bd-primary);
+   cursor: pointer;
+   transition: all .4s ease-in-out;
+}
+
+ul {
+   list-style: none;
+   margin: 0;
+   padding: 0;
+}
+
+.text-primary {
+   color: var(--bd-primary) !important;
+}
+
+.btn-primary {
+   border-color: var(--bd-primary);
+   color: var(--bd-white);
+   background: var(--bd-primary);
+}
+
+img {
+   border-style: none;
+   height: auto;
+   max-width: 100%;
+   vertical-align: middle;
+}
+
+.btn {
+   padding: 12px 24px;
+   border: none;
+   color: var(--bd-white);
+   border-radius: var(--bd-radius);
+   font-size: 16px;
+   font-weight: 500;
+   position: relative;
+   line-height: 1.5;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   -webkit-transition: all 0.2s;
+   -ms-transition: all 0.2s;
+   transition: all 0.2s;
+}
+
+.btn-outline-primary {
+   color: var(--bd-primary);
+   background: transparent;
+   border: 1px solid var(--bd-primary);
+}
+
+.btn:hover,
+:not(.btn-check)+.btn:active {
+   color: var(--bd-primary);
+   background: var(--dark-3);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+:not(.btn-check)+.btn-outline-primary:active {
+   color: var(--bd-white);
+   background: var(--bd-primary);
+   border-color: var(--bd-primary);
+}
+
+.bd-py-default {
+   padding: 100px 0;
+}
+
+.bd-py-default1 {
+   padding: 50px 0;
+}
+
+.title-area {
+   text-align: center;
+}
+
+.title-area .title {
+   font-family: 'Lobster';
+   font-style: normal;
+}
+
+.title-area .sub-title {
+   font-weight: 600;
+   font-size: 18px;
+   color: var(--bd-primary);
+}
+
+.ellipsis {
+   display: -webkit-box;
+   -webkit-box-orient: vertical;
+   overflow: hidden;
+   text-overflow: ellipsis;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+   margin: 0;
+}
+
+
+select,
+.form-control,
+.form-select,
+textarea,
+input {
+   color: var(--bd-black);
+   background-color: var(--dark-2);
+   border-radius: var(--bd-radius);
+   border-color: var(--bd-border-dark);
+   transition: 0.4s ease-in-out;
+}
+
+select:focus,
+.form-control:focus,
+.form-select:focus,
+textarea:focus,
+input:focus {
+   box-shadow: none;
+   color: var(--bd-black);
+   border-color: var(--bd-primary);
+   background-color: var(--dark-2);
+}
+
+input[type="checkbox"] {
+   width: 16px;
+   height: 16px;
+   background: transparent;
+}
+
+.flex {
+   display: flex;
+}

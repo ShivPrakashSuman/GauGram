@@ -1,0 +1,884 @@
+@import "tailwindcss";
+
+/* Dashboard-only utilities (public site uses template.css) */
+@theme inline {
+  --color-brand: var(--bd-primary);
+  --color-brand-dark: #e04d12;
+  --color-surface: #111111;
+  --color-surface-elevated: #1a1a1a;
+  --color-surface-card: rgba(255, 255, 255, 0.05);
+}
+
+html {
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/*
+ * The mobile bar is fixed to the bottom below 992px. Anything else that sits at
+ * the bottom of the viewport has to clear it, so its height lives in one
+ * variable instead of being re-guessed in each component.
+ *
+ * 70px is the bar itself; navmenu.css draws a 10px outline outside that box, so
+ * the real occupied strip is 80px. The old 72px left 8px of every page hidden.
+ */
+:root {
+  --mobile-footer-h: 0px;
+  --mobile-footer-clear: 0px;
+
+  /*
+   * The template hardcodes z-index 99999 on the mobile bar (navmenu.css), and it
+   * loads after this file — so lowering it here loses. Every overlay that must
+   * cover the bar is layered above that number instead of fighting it.
+   *
+   * This is why the cart's checkout button and the shop filters were unusable:
+   * their panels rendered *under* the bar, hiding the bottom ~80px.
+   */
+  --z-mobile-bar: 99999;
+  --z-overlay-backdrop: 100040;
+  --z-overlay-panel: 100050;
+  --z-modal: 100060;
+}
+
+@media (max-width: 991px) {
+  :root {
+    --mobile-footer-h: 80px;
+    /* Plus the iPhone home-indicator strip, which sits below everything. */
+    --mobile-footer-clear: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.mobile-footer) {
+    padding-bottom: var(--mobile-footer-clear);
+  }
+
+  .mobile-footer {
+    z-index: 1030;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .mobile-nav-drawer {
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  /* The cart's checkout button is the last thing in a full-height drawer — without
+     this it lands under the bar and the home indicator. */
+  .cart-drawer {
+    padding-bottom: var(--mobile-footer-clear);
+  }
+
+  /*
+   * Shop filter drawer.
+   *
+   * These rules used to live in a `<style jsx>` block inside ShopView, which
+   * never applied — no scoping class was ever emitted, so the sidebar rendered
+   * inline at `position: static`. The whole filter panel sat open in the page
+   * and pushed the products far below the fold, and the Filters button appeared
+   * to do nothing. Plain global CSS, like the rest of the site.
+   */
+  .shop-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: min(320px, 86vw);
+    background: var(--bd-white, #fff);
+    z-index: var(--z-overlay-panel);
+    padding: 1.5rem;
+    padding-bottom: calc(1.5rem + var(--mobile-footer-clear));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    box-shadow: 2px 0 24px rgba(0, 0, 0, 0.18);
+    visibility: hidden;
+  }
+
+  .shop-sidebar.open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .shop-sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: var(--z-overlay-backdrop);
+    border: none;
+  }
+
+  /* Stop the page behind the drawer from scrolling under the finger. */
+  body:has(.shop-sidebar.open) {
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 992px) {
+  .shop-sidebar {
+    position: relative;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-sidebar {
+    transition: none;
+  }
+}
+
+/*
+ * Header icon buttons measured 14–16px wide on a phone — well under the ~44px
+ * that a thumb can hit reliably, so search, account and wishlist were easy to
+ * miss. The icons keep their size; only the touch area grows.
+ */
+.header-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  line-height: 1;
+}
+
+/* The template styles the theme switch as a small square; give it the same
+   touch area without changing how it looks. */
+.theme-mode {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
+}
+
+.header-icon-btn:focus-visible,
+.theme-mode:focus-visible {
+  outline: 2px solid var(--bd-primary, #ff5917);
+  outline-offset: 2px;
+}
+
+/* Cart count. Sits inside the button so it never pokes out of the header.
+   Selector is deliberately two classes deep: Bootstrap's own `.badge` padding
+   loads after this file and would otherwise win the tie and inflate the pill. */
+.header-icon-btn > .cart-count-badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  line-height: 1;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+/*
+ * Five 44px icons plus the logo do not fit a 320px phone — the logo was being
+ * squeezed to 39px and the row felt cramped. Below 576px the touch targets step
+ * down so the brand keeps a readable size; they stay comfortably tappable.
+ */
+@media (max-width: 575.98px) {
+  .header-icon-btn,
+  .theme-mode {
+    min-width: 38px;
+    min-height: 38px;
+  }
+
+  .header-icon-btn {
+    margin-inline: 0 !important;
+  }
+
+  .header-icon-btn i,
+  .theme-mode i {
+    font-size: 15px;
+  }
+
+  .header-icon-btn > .cart-count-badge {
+    min-width: 15px;
+    height: 15px;
+    font-size: 9px;
+    top: 0;
+  }
+
+  /* Stop the logo collapsing to make room for the icons. */
+  .header-area .logo img,
+  .header-top-area .logo img,
+  header a[href="/"] img {
+    min-width: 108px;
+  }
+}
+
+@media (max-width: 400px) {
+  .header-icon-btn,
+  .theme-mode {
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  .header-icon-btn i,
+  .theme-mode i {
+    font-size: 14px;
+  }
+
+  header a[href="/"] img {
+    min-width: 92px;
+  }
+}
+
+/*
+ * Header account button. Replaces the bare user glyph, which gave no hint that
+ * signing in was even possible — the only route to /signup was a small link at
+ * the bottom of the login page.
+ */
+.account-btn__label {
+  max-width: 92px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  margin-left: 10px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.account-btn--guest {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background: linear-gradient(135deg, #ff7a3d 0%, #f05a17 100%);
+  box-shadow: 0 4px 14px rgba(240, 90, 23, 0.32);
+  /* Draws the eye every few seconds without nagging: the glow breathes once per
+     cycle, and a highlight sweeps across right after it. */
+  animation: account-glow 5s ease-in-out infinite;
+}
+
+/* The sweep. Sits above the label as a translucent sheen, never intercepting
+   clicks. */
+.account-btn--guest::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* A narrow, bright band reads as a highlight sweeping across; a wide soft one
+     just washes the orange out and is barely noticeable. */
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.28) 46%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.28) 54%,
+    transparent 60%
+  );
+  transform: translateX(-130%);
+  animation: account-shine 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes account-glow {
+  0%,
+  55%,
+  100% {
+    box-shadow: 0 4px 14px rgba(240, 90, 23, 0.32);
+  }
+  70% {
+    box-shadow: 0 6px 22px rgba(240, 90, 23, 0.55), 0 0 0 5px rgba(240, 90, 23, 0.18);
+  }
+}
+
+@keyframes account-shine {
+  0%,
+  62% {
+    transform: translateX(-130%);
+  }
+  88%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+/* Once the pointer is on it the button no longer needs to advertise itself —
+   the hover state should read cleanly instead of fighting the loop. */
+.account-btn--guest:hover,
+.account-btn--guest:focus-visible {
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 7px 20px rgba(240, 90, 23, 0.42);
+  animation-play-state: paused;
+}
+
+.account-btn--guest:hover::after,
+.account-btn--guest:focus-visible::after {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-btn--guest,
+  .account-btn--guest::after {
+    animation: none;
+  }
+}
+
+/* Signed in, the button steps back — it is an identity chip, not a call to
+   action competing with Add to Cart. */
+.account-btn--user {
+  padding: 0 14px 0 4px;
+  color: var(--bd-black, #1f2937);
+  background: rgba(240, 90, 23, 0.09);
+  border: 1px solid rgba(240, 90, 23, 0.22);
+}
+
+.account-btn--user:hover,
+.account-btn--user:focus-visible {
+  color: var(--bd-black, #1f2937);
+  background: rgba(240, 90, 23, 0.16);
+  transform: translateY(-1px);
+}
+
+.account-btn__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+  background: #f05a17;
+}
+
+.account-btn__avatar--initials {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.account-btn--loading {
+  width: 96px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(31, 41, 55, 0.06);
+}
+
+.account-btn:focus-visible {
+  outline: 2px solid var(--bd-primary, #ff5917);
+  outline-offset: 2px;
+}
+
+body.dark-mode .account-btn--user {
+  color: #f3f4f6;
+  background: rgba(255, 122, 61, 0.14);
+  border-color: rgba(255, 122, 61, 0.3);
+}
+
+/*
+ * Laptop widths: the nav needed 447px of the 435px it had — short by 12px, which
+ * pushed "Contact" onto a second line once the account button joined the row.
+ * Tightening the icon gaps here buys back about 30px.
+ */
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .header-icon-btn {
+    margin-inline: 0 !important;
+  }
+
+  .account-btn {
+    margin-left: 6px;
+    padding: 0 10px;
+    gap: 5px;
+  }
+
+  /* 6px either side across seven items is 84px of pure gap. Halving it frees
+     more than the shortfall and is invisible next to the type. Better than
+     dropping the customer's name from the button, which is the point of it. */
+  /* The element carries both `nav` and `navbar-nav`; naming both outranks the
+     template's own `.main-navigation .nav > li > a`, which loads later and
+     would otherwise win the tie with its padding shorthand. */
+  .main-navigation .nav.navbar-nav > li > a {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+}
+
+/* Below 1200 the template also shrinks the nav type; the row still lands 3px
+   over, so the pill gives back the last few. */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .account-btn {
+    padding: 0 8px;
+    margin-left: 4px;
+  }
+
+  .account-btn__label {
+    max-width: 68px;
+  }
+}
+
+/* On a phone the row is already tight, so the pill collapses to just the face. */
+@media (max-width: 575.98px) {
+  .account-btn {
+    height: 34px;
+    margin-left: 4px;
+    padding: 0 12px;
+    font-size: 0.8rem;
+  }
+
+  .account-btn--user {
+    padding: 0;
+    width: 34px;
+    justify-content: center;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .account-btn--user .account-btn__label {
+    display: none;
+  }
+
+  .account-btn__avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .account-btn--loading {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* Each bar item should be tappable across its whole cell, not just the glyph. */
+.mobile-footer .listWrap .list > a,
+.mobile-footer .listWrap .list > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  width: 100%;
+}
+
+.bd-content {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.banner-wrapper,
+.category-section .card-wrap,
+.best-selling-section .card-wrap,
+.team-section .card-wrap,
+.testimonial-section .card-wrap,
+.post-section .card-wrap {
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.mapouter,
+.gmap_canvas {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.gmap_canvas iframe {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Infinite marquee */
+.marquee-section.mrq-loop {
+  overflow: hidden;
+}
+
+.marquee-section.mrq-loop .marquee-track {
+  display: flex;
+  width: max-content;
+  animation: gaugram-marquee 45s linear infinite;
+  will-change: transform;
+}
+
+.marquee-section.mrq-loop:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes gaugram-marquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Search modal */
+.search-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: rgba(8, 8, 12, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: search-overlay-in 0.25s ease;
+}
+
+@keyframes search-overlay-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.search-modal {
+  background: var(--bd-white, #fff);
+  border-radius: 16px;
+  width: min(680px, 100%);
+  max-height: 85vh;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 89, 23, 0.15);
+  animation: search-modal-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes search-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+body.dark-mode .search-modal {
+  background: var(--dark-2, #1a1a1a);
+  color: var(--bd-white, #fff);
+}
+
+.search-modal-header {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.search-modal-body {
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+  max-height: calc(80vh - 80px);
+}
+
+.search-result-item {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.search-result-item a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.search-result-item a:hover {
+  color: var(--bd-primary);
+}
+
+/* Social icon hover on team / farmers */
+.social-hover a {
+  transition: transform 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.social-hover a:hover {
+  transform: translateY(-3px);
+  color: var(--bd-primary) !important;
+  opacity: 1;
+}
+
+.blog-sidebar-widgets .widget-title {
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--bd-primary);
+}
+
+.blog-single-page .featured-image img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.blog-comments .comment-respond {
+  background: var(--dark-2);
+  padding: 1.25rem;
+  border-radius: 8px;
+}
+
+/* Mobile drawer polish */
+.mobile-nav-drawer {
+  background: var(--dark-2);
+  box-shadow: var(--bd-shadow);
+}
+
+.mobile-nav-drawer .nav-link-mobile {
+  padding: 10px 15px;
+  display: block;
+  color: var(--bd-black);
+  border-radius: var(--bd-radius);
+}
+
+.mobile-nav-drawer .nav-link-mobile.active,
+.mobile-nav-drawer a.bg-primary {
+  color: var(--bd-white);
+  background: var(--bd-primary);
+  box-shadow: 0 1px 5px var(--bd-primary);
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+/*
+ * Auth pages (login, signup, forgot / reset password).
+ *
+ * These hardcoded a beige page and a white card. In dark mode the template
+ * flips --bd-black to white, so the card kept its white background while the
+ * text turned white on top of it — the form was there but unreadable.
+ */
+.auth-shell {
+  background: #f4f1ea;
+}
+
+.auth-card {
+  background: #ffffff;
+  color: #1f2937;
+  box-shadow: 0 10px 40px rgba(31, 41, 55, 0.12);
+  border: 1px solid rgba(31, 41, 55, 0.06);
+}
+
+.auth-card label {
+  color: #374151;
+}
+
+.auth-card .form-control {
+  background: #fff;
+  color: #1f2937;
+  border-color: rgba(31, 41, 55, 0.15);
+}
+
+body.dark-mode .auth-shell {
+  background: #0b0d0e;
+}
+
+body.dark-mode .auth-card {
+  background: #14171a;
+  color: #e8edf1;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+}
+
+body.dark-mode .auth-card label,
+body.dark-mode .auth-card h5,
+body.dark-mode .auth-card p {
+  color: #e8edf1;
+}
+
+body.dark-mode .auth-card .form-control {
+  background: #1c2024;
+  color: #e8edf1;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+body.dark-mode .auth-card .form-control::placeholder {
+  color: #8b969f;
+}
+
+/* The auth and 404 pages use the same two-image `.logo` block as the header;
+   styles.css already shows the right one per theme, so nothing to invert. */
+.auth-logo,
+.nf-logo {
+  display: inline-block;
+  margin: 0 auto 0.75rem;
+}
+
+.auth-logo img,
+.nf-logo img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------------------------------------------------------------- 404 page */
+
+.nf-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgba(249, 115, 22, 0.12) 0%, rgba(249, 115, 22, 0) 62%),
+    linear-gradient(180deg, #fbf8f3 0%, #f2efe8 100%);
+}
+
+.nf-card {
+  width: min(560px, 100%);
+  text-align: center;
+  padding: clamp(2rem, 6vw, 3.25rem) clamp(1.25rem, 5vw, 2.75rem);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(31, 41, 55, 0.07);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(31, 41, 55, 0.10);
+  backdrop-filter: blur(6px);
+}
+
+.nf-badge {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 1.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1.6rem;
+  color: #ea580c;
+  background: rgba(249, 115, 22, 0.12);
+}
+
+/* The number is the texture of the page, not its message — the sentence below
+   is what actually tells someone what happened. */
+.nf-code {
+  font-size: clamp(3.5rem, 14vw, 5.5rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  margin: 0;
+  background: linear-gradient(135deg, #ff8a4c 0%, #ea580c 60%, #c2410c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nf-title {
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0.75rem 0 0.6rem;
+  text-wrap: balance;
+}
+
+.nf-text {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #6b7280;
+  margin: 0 auto 1.75rem;
+  max-width: 42ch;
+}
+
+.nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.nf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.nf-btn--primary {
+  color: #fff;
+  background: linear-gradient(135deg, #ff7a3d 0%, #f05a17 100%);
+  box-shadow: 0 6px 18px rgba(240, 90, 23, 0.32);
+}
+
+.nf-btn--primary:hover {
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(240, 90, 23, 0.42);
+}
+
+.nf-btn--ghost {
+  color: #ea580c;
+  background: rgba(249, 115, 22, 0.10);
+  border: 1px solid rgba(249, 115, 22, 0.28);
+}
+
+.nf-btn--ghost:hover {
+  color: #ea580c;
+  background: rgba(249, 115, 22, 0.18);
+  transform: translateY(-2px);
+}
+
+.nf-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.7rem;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: #9ca3af;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(31, 41, 55, 0.08);
+}
+
+.nf-links a {
+  color: #6b7280;
+  text-decoration: none;
+}
+
+.nf-links a:hover {
+  color: #ea580c;
+  text-decoration: underline;
+}
+
+.nf-btn:focus-visible,
+.nf-links a:focus-visible {
+  outline: 2px solid #f05a17;
+  outline-offset: 3px;
+}
+
+body.dark-mode .nf-shell {
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgba(249, 115, 22, 0.16) 0%, rgba(249, 115, 22, 0) 62%),
+    linear-gradient(180deg, #101315 0%, #0a0c0d 100%);
+}
+
+body.dark-mode .nf-card {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+body.dark-mode .nf-title { color: #f3f4f6; }
+body.dark-mode .nf-text { color: #9ca3af; }
+body.dark-mode .nf-links { border-top-color: rgba(255, 255, 255, 0.08); }
+body.dark-mode .nf-links a { color: #b6bfc7; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-btn { transition: none; }
+  .nf-btn:hover { transform: none; }
+}
