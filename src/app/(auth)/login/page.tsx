@@ -5,12 +5,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, Suspense } from "react";
 import { toast } from "sonner";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { RedirectIfSignedIn } from "@/components/auth/RedirectIfSignedIn";
 import { signIn } from "@/lib/auth-client";
 import { postApi } from "@/lib/api";
+import { postAuthDestination } from "@/lib/auth-redirect";
 
-export function isStaffRole(role?: string) {
-  return ["super_admin", "admin", "employee", "farmer"].includes(role || "");
-}
+export { isStaffRole } from "@/lib/auth-redirect";
 
 function LoginForm() {
   const router = useRouter();
@@ -45,20 +45,11 @@ function LoginForm() {
       }
 
       toast.success("Welcome back!");
-      
-      const role = (data?.user as any)?.role as string | undefined;
-      const staff = isStaffRole(role);
-      const fallback = staff ? "/dashboard" : "/account";
-      const requested = params.get("redirect");
-      
-      const canUseRequested = (target: string) => {
-        if (!target.startsWith("/")) return false;
-        if (target.startsWith("/dashboard")) return staff;
-        return !staff;
-      };
-      
-      const redirect = requested && canUseRequested(requested) ? requested : fallback;
-      router.push(redirect);
+
+      // Staff land on the dashboard, everyone else on My Account — unless they
+      // were sent here from a page they are allowed to return to.
+      const role = (data?.user as { role?: string } | undefined)?.role;
+      router.replace(postAuthDestination(role, params.get("redirect")));
     } catch {
       toast.error("An error occurred during sign in.");
     } finally {
@@ -68,6 +59,7 @@ function LoginForm() {
 
   return (
     <div className="auth-shell min-h-screen flex items-center justify-center p-4">
+      <RedirectIfSignedIn />
       <div className="auth-card w-full max-w-md rounded-lg p-8">
         <div className="text-center mb-6">
           <Link href="/" className="logo auth-logo">

@@ -18,7 +18,7 @@ export default function ContactPage() {
 
   const address = String(settings.company_address ?? "Kaithoon, Kota, Rajasthan 325001");
   const phone = String(settings.support_phone ?? "+91-9057760469");
-  const email = String(settings.support_email ?? "support@gaugram.com");
+  const email = String(settings.support_email ?? "support@gaugram.in");
   const hours = String(settings.business_hours ?? "9:00 AM – 9:00 PM");
   const lat = Number(settings.store_latitude) || 25.18;
   const lng = Number(settings.store_longitude) || 75.86;

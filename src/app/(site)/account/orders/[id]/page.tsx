@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
+import { OrderReviewPanel } from "@/components/reviews/OrderReviewPanel";
 import { useAuthStore } from "@/stores/auth-store";
 import { fetchApi } from "@/lib/api";
 import { formatDate, formatPrice } from "@/lib/utils";
@@ -29,17 +30,31 @@ interface OrderDetail {
   items?: OrderItem[];
   deliveryAddress?: { street?: string; city?: string; pincode?: string };
   trackingHistory?: Array<{ status: string; note?: string; at: string }>;
+  deliveryOtp?: {
+    /** Only ever present on the customer's own order, and only while unused. */
+    code?: string;
+    applicable?: boolean;
+    verified?: boolean;
+    expired?: boolean;
+    expiresAt?: string;
+  };
 }
 
 export default function MyOrderDetailPage() {
   const params = useParams<{ id: string }>();
   const id = params?.id ?? "";
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { isAuthenticated, isInitialized } = useAuthStore();
   const router = useRouter();
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // The session resolves asynchronously, so `isAuthenticated` is false for the
+    // first render of *every* visit. Redirecting on that alone bounced signed-in
+    // customers straight back to the login page whenever they opened an order
+    // link directly — waiting for `isInitialized` is what the account page
+    // already does.
+    if (!isInitialized) return;
     if (!isAuthenticated) {
       router.push(`/login?redirect=/account/orders/${id}`);
       return;
@@ -53,7 +68,7 @@ export default function MyOrderDetailPage() {
         setLoading(false);
       }
     })();
-  }, [id, isAuthenticated, router]);
+  }, [id, isAuthenticated, isInitialized, router]);
 
   return (
     <>
@@ -109,8 +124,36 @@ export default function MyOrderDetailPage() {
                     {order.deliveryAddress.pincode ? ` - ${order.deliveryAddress.pincode}` : ""}
                   </p>
                 )}
+
+                {order.status === "Delivered" && <OrderReviewPanel orderId={order._id} />}
               </div>
               <div className="col-lg-5">
+                {/* The code is the customer's proof the box reached them, so it
+                    sits above the money — it is the thing they need at the door. */}
+                {order.deliveryOtp?.code && (
+                  <div className="otp-card mb-4">
+                    <h6 className="otp-card__title">Your delivery code</h6>
+                    <p className="otp-card__code">{order.deliveryOtp.code}</p>
+                    <p className="otp-card__hint">
+                      Read this out to the delivery person <strong>only after</strong> you have
+                      received your order. They enter it to complete the delivery.
+                    </p>
+                    {order.deliveryOtp.expiresAt && (
+                      <p className="otp-card__meta">
+                        Valid until {formatDate(order.deliveryOtp.expiresAt)},{" "}
+                        {new Date(order.deliveryOtp.expiresAt).toLocaleTimeString()}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {order.deliveryOtp?.verified && (
+                  <p className="otp-confirmed mb-4">
+                    <i className="fa-solid fa-circle-check" aria-hidden="true" /> Delivery confirmed
+                    with your code.
+                  </p>
+                )}
+
                 <div className="p-4 rounded" style={{ background: "#f4f1ea" }}>
                   <h6 className="mb-3">Summary</h6>
                   <div className="d-flex justify-content-between mb-2">

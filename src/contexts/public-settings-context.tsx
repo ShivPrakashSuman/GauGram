@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { fetchApi } from "@/lib/api";
+import { toBool } from "@/lib/utils";
 
 export type PublicSettingsMap = Record<string, unknown>;
 
@@ -66,6 +67,14 @@ export function settingStr(
   const v = settings[key];
   if (v == null || v === "") return fallback;
   return String(v);
+}
+
+export function settingBool(
+  settings: PublicSettingsMap,
+  key: string,
+  fallback: boolean
+) {
+  return toBool(settings[key], fallback);
 }
 
 export function socialLinksFromSettings(settings: PublicSettingsMap) {

@@ -125,19 +125,30 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
               </article>
               <BlogComments blogId={post._id} />
               {related.length > 0 && (
-                <div className="mt-5">
-                  <h4 className="mb-3">Related Posts</h4>
-                  <div className="row gy-3">
+                <div className="related-posts mt-5">
+                  <h4 className="related-posts__heading">Related Posts</h4>
+                  {/* col-md-4 alone left every card full width below 768px, where the
+                      280px image then covered only half of it and the rest of the
+                      card was empty. Two-up from 576px keeps the art filling the
+                      card at every width. */}
+                  <div className="row g-3 g-lg-4">
                     {related.map((r) => (
-                      <div key={r._id} className="col-md-4">
-                        <Link href={`/blog/${r.slug || r._id}`} className="post-items d-block">
-                          <SafeImage
-                            src={r.featuredImage || "/assets/images/blog/img01.png"}
-                            alt={r.title}
-                            width={280}
-                            height={180}
-                          />
-                          <p className="mt-2 fw-semibold small">{r.title}</p>
+                      <div key={r._id} className="col-sm-6 col-lg-4">
+                        <Link href={`/blog/${r.slug || r._id}`} className="related-post">
+                          <span className="related-post__media">
+                            <SafeImage
+                              src={r.featuredImage || "/assets/images/blog/img01.png"}
+                              alt={r.title}
+                              width={480}
+                              height={320}
+                            />
+                          </span>
+                          <span className="related-post__body">
+                            {r.createdAt && (
+                              <span className="related-post__date">{formatDate(r.createdAt)}</span>
+                            )}
+                            <span className="related-post__title">{r.title}</span>
+                          </span>
                         </Link>
                       </div>
                     ))}

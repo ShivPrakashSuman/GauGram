@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { ProductDetailActions } from "@/components/products/ProductDetailActions";
+import { ProductReviews } from "@/components/reviews/ProductReviews";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { getProduct } from "@/lib/services/products";
 import { formatPrice } from "@/lib/utils";
@@ -91,6 +92,12 @@ export default async function ProductDetailPage({
                   ← Back to Shop
                 </Link>
               </div>
+            </div>
+          </div>
+
+          <div className="row mt-5">
+            <div className="col-lg-9 col-12">
+              <ProductReviews productId={product._id} />
             </div>
           </div>
         </div>

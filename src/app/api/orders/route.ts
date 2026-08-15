@@ -33,6 +33,10 @@ export async function GET(request: Request) {
 
     const [items, total] = await Promise.all([
       Order.find(filter)
+        // A list never needs the delivery code or its hash. `code` is already
+        // `select: false`; excluding the whole subtree keeps the hash out too,
+        // and out of anything that later renders this payload.
+        .select('-deliveryOtp')
         .populate('customer', 'name phone')
         .populate('user', 'name phone')
         .sort(sort)

@@ -142,6 +142,10 @@ body {
    background-color: var(--dark-2);
 }
 
+.header .navbar-area {
+   padding: 4px 0;
+}
+
 .top-header {
    padding: 10px 0;
    color: var(--bd-white);

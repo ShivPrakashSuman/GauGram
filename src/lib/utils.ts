@@ -12,6 +12,20 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/**
+ * Reads a stored setting as a boolean.
+ *
+ * Toggles saved from the Settings screen are real booleans, but the same key set
+ * by hand or by an older import can be the string "true" — both have to read the
+ * same. An unset key falls back instead of counting as off, so a toggle whose
+ * feature ships on stays on until someone actually turns it off.
+ */
+export function toBool(value: unknown, fallback: boolean) {
+  if (value === undefined || value === null || value === "") return fallback;
+  if (typeof value === "boolean") return value;
+  return ["true", "1", "yes", "on"].includes(String(value).toLowerCase());
+}
+
 export function formatPrice(amount: number, currency = "INR") {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",

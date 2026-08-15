@@ -23,6 +23,7 @@ import MonthlyNotificationLog from './MonthlyNotificationLog';
 import SiteStat from './SiteStat';
 import CustomerDelivery from './CustomerDelivery';
 import CustomerPayment from './CustomerPayment';
+import Review from './Review';
 
 export {
   User,
@@ -49,5 +50,6 @@ export {
   MonthlyNotificationLog,
   SiteStat,
   CustomerDelivery,
-  CustomerPayment
+  CustomerPayment,
+  Review
 };

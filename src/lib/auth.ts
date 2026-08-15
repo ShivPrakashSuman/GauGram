@@ -9,8 +9,45 @@ import { DB_NAME } from "./db";
 const client = new MongoClient(process.env.MONGODB_URI as string);
 const db = client.db(DB_NAME);
 
+/**
+ * Better-auth refuses any state-changing request whose `Origin` is not trusted,
+ * and its default trusted list is just `BETTER_AUTH_URL`. That single baked-in
+ * hostname is fragile: the site is reachable through its production alias and
+ * through a fresh preview URL per deploy, and every one of those got a bare
+ * `403 INVALID_ORIGIN` on sign-up and sign-in.
+ *
+ * Trusting the host the request physically arrived on fixes that without
+ * loosening anything. A browser will not let a page on another site forge the
+ * `Host` header of a cross-site request — it only controls `Origin` — so a match
+ * between the two is precisely the same-origin condition this check exists to
+ * enforce. `evil.com` posting here still sends `Origin: https://evil.com`
+ * against `Host: gaugram.vercel.app`, and is still rejected.
+ */
+function trustedOrigins(request?: Request) {
+  const origins = new Set<string>();
+
+  for (const configured of [process.env.BETTER_AUTH_URL, process.env.NEXT_PUBLIC_APP_URL]) {
+    if (!configured) continue;
+    try {
+      origins.add(new URL(configured).origin);
+    } catch {
+      // A malformed env var must not take the whole origin check down with it.
+    }
+  }
+
+  // Called once at start-up with no request, then again per request.
+  const host = request?.headers.get("host");
+  if (host) {
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
+    origins.add(`${local ? "http" : "https"}://${host}`);
+  }
+
+  return [...origins];
+}
+
 export const auth = betterAuth({
   database: mongodbAdapter(db),
+  trustedOrigins,
   user: {
     // Point better-auth at the existing `users` collection instead of letting it
     // create a second, parallel `user` collection. Farmer/Employee/Customer rows

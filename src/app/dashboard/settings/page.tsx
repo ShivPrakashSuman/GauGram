@@ -5,8 +5,20 @@ import { toast } from "sonner";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { getAppSettings, saveAppSetting } from "@/lib/services/settings";
 import type { AppSettingsMap } from "@/lib/services/settings";
+import { toBool } from "@/lib/utils";
 
-type FieldDef = { key: string; label: string; type?: string; placeholder?: string };
+type FieldDef = {
+  key: string;
+  label: string;
+  type?: string;
+  placeholder?: string;
+  /**
+   * What a checkbox means before anyone has saved it. Several features ship
+   * switched on, and without this the box rendered unchecked while the feature
+   * was plainly running — so the screen contradicted the site.
+   */
+  defaultOn?: boolean;
+};
 
 const GROUPS: { group: string; title: string; fields: FieldDef[] }[] = [
   {
@@ -27,12 +39,21 @@ const GROUPS: { group: string; title: string; fields: FieldDef[] }[] = [
         placeholder: '[{"text":"Offer 1","active":true,"priority":1}]',
       },
       { key: "announcement_text", label: "Announcement banner text" },
+      // Controls the "Call and Order in" block in the header. It reads
+      // `support_phone` above, so turning it on without a number set would show
+      // the placeholder.
+      {
+        key: "header_call_box_enabled",
+        label: "Show 'Call and Order in' number in header",
+        type: "checkbox",
+        defaultOn: true,
+      },
       { key: "footer_text", label: "Footer Text" },
     ],
   },
   {
     group: "delivery",
-    title: "Delivery Charge",
+    title: "Delivery",
     fields: [
       { key: "delivery_charge_enabled", label: "Enable delivery charge", type: "checkbox" },
       { key: "delivery_fee", label: "Delivery fee (₹)" },
@@ -40,6 +61,15 @@ const GROUPS: { group: string; title: string; fields: FieldDef[] }[] = [
       { key: "minimum_order", label: "Minimum order (₹)" },
       { key: "store_latitude", label: "Store latitude" },
       { key: "store_longitude", label: "Store longitude" },
+      // On by default: an online order cannot be closed as Delivered until the
+      // rider types back the code the customer was given.
+      {
+        key: "delivery_otp_enabled",
+        label: "Require customer OTP to confirm delivery",
+        type: "checkbox",
+        defaultOn: true,
+      },
+      { key: "delivery_otp_ttl_minutes", label: "Delivery OTP validity (minutes)", placeholder: "180" },
     ],
   },
   {
@@ -47,7 +77,7 @@ const GROUPS: { group: string; title: string; fields: FieldDef[] }[] = [
     title: "Payment",
     fields: [
       { key: "razorpay_key_id", label: "Razorpay Key ID" },
-      { key: "cod_enabled", label: "COD enabled", type: "checkbox" },
+      { key: "cod_enabled", label: "COD enabled", type: "checkbox", defaultOn: true },
       { key: "currency", label: "Currency" },
     ],
   },
@@ -68,10 +98,10 @@ const GROUPS: { group: string; title: string; fields: FieldDef[] }[] = [
     group: "notifications",
     title: "Monthly Notification Scheduler",
     fields: [
-      { key: "monthly_notify_enabled", label: "Auto-send monthly", type: "checkbox" },
+      { key: "monthly_notify_enabled", label: "Auto-send monthly", type: "checkbox", defaultOn: true },
       { key: "monthly_notify_day", label: "Send day of month (1–28)" },
-      { key: "monthly_notify_whatsapp_enabled", label: "Enable WhatsApp", type: "checkbox" },
-      { key: "monthly_notify_email_enabled", label: "Enable Email", type: "checkbox" },
+      { key: "monthly_notify_whatsapp_enabled", label: "Enable WhatsApp", type: "checkbox", defaultOn: true },
+      { key: "monthly_notify_email_enabled", label: "Enable Email", type: "checkbox", defaultOn: true },
       // Email is only actually sendable once these are filled in.
       { key: "smtp_host", label: "SMTP host", placeholder: "smtp.gmail.com" },
       { key: "smtp_port", label: "SMTP port", placeholder: "587" },
@@ -169,7 +199,7 @@ export default function SettingsPage() {
                     {field.type === "checkbox" ? (
                       <input
                         type="checkbox"
-                        checked={Boolean(settings[field.key])}
+                        checked={toBool(settings[field.key], Boolean(field.defaultOn))}
                         onChange={(e) => {
                           const v = e.target.checked;
                           setSettings((s) => ({ ...s, [field.key]: v }));

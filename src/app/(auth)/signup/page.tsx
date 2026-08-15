@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { RedirectIfSignedIn } from "@/components/auth/RedirectIfSignedIn";
 import { signUp } from "@/lib/auth-client";
+import { postAuthDestination } from "@/lib/auth-redirect";
 
-export default function SignupPage() {
+function SignupForm() {
   const router = useRouter();
+  const params = useSearchParams();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -37,7 +40,11 @@ export default function SignupPage() {
       }
 
       toast.success("Account created successfully!");
-      router.push("/account");
+      // Sign-up always mints a customer, so this is My Account — but it goes
+      // through the same helper as sign-in so the two can never disagree, and
+      // so a `?redirect=` from checkout brings them back to their cart.
+      const role = (data?.user as { role?: string } | undefined)?.role;
+      router.replace(postAuthDestination(role, params.get("redirect")));
     } catch (err: any) {
       toast.error(err.message || "Registration failed");
     } finally {
@@ -47,6 +54,7 @@ export default function SignupPage() {
 
   return (
     <div className="auth-shell min-h-screen flex items-center justify-center p-4">
+      <RedirectIfSignedIn />
       <div className="auth-card w-full max-w-md rounded-lg p-8">
         <div className="text-center mb-6">
           <Link href="/" className="logo auth-logo">
@@ -103,8 +111,20 @@ export default function SignupPage() {
         <p className="text-center text-sm mt-4">
           Already have an account? <Link href="/login">Sign in</Link>
         </p>
+        <p className="text-center text-sm mt-2">
+          <Link href="/">← Back to home</Link>
+        </p>
       </div>
     </div>
+  );
+}
+
+export default function SignupPage() {
+  // `useSearchParams` needs a boundary above it, same as the login page.
+  return (
+    <Suspense>
+      <SignupForm />
+    </Suspense>
   );
 }
 

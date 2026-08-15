@@ -60,48 +60,108 @@ export function BlogComments({ blogId }: BlogCommentsProps) {
     }
   }
 
+  const replyingTo = replyTo ? comments.find((c) => c._id === replyTo)?.name : null;
+
   return (
     <div className="blog-comments mt-5 pt-4 border-top">
-      <h4 className="mb-4">{comments.length} Comments</h4>
-      <ul className="list-unstyled mb-5">
-        {roots.map((c) => (
-          <li key={c._id} className="mb-4 pb-3 border-bottom">
-            <div className="d-flex justify-content-between">
-              <strong>{c.name}</strong>
-              {c.createdAt && <small className="text-muted">{formatDate(c.createdAt)}</small>}
-            </div>
-            <p className="mb-2 mt-1">{c.message}</p>
-            <button type="button" className="btn btn-link btn-sm p-0" onClick={() => setReplyTo(c._id)}>
-              Reply
-            </button>
-            <ul className="list-unstyled ms-4 mt-3">
-              {replies(c._id).map((r) => (
-                <li key={r._id} className="mb-3">
-                  <strong>{r.name}</strong>
-                  {r.createdAt && <small className="text-muted ms-2">{formatDate(r.createdAt)}</small>}
-                  <p className="mb-0 mt-1">{r.message}</p>
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+      <h4 className="blog-comments__heading">
+        {comments.length} {comments.length === 1 ? "Comment" : "Comments"}
+      </h4>
+
+      {roots.length === 0 ? (
+        <p className="blog-comments__empty">No comments yet — be the first to share your thoughts.</p>
+      ) : (
+        <ul className="comment-list">
+          {roots.map((c) => (
+            <li key={c._id} className="comment-item">
+              <span className="comment-avatar" aria-hidden="true">
+                {initial(c.name)}
+              </span>
+              <div className="comment-body">
+                <div className="comment-head">
+                  <strong className="comment-name">{c.name}</strong>
+                  {c.createdAt && <span className="comment-date">{formatDate(c.createdAt)}</span>}
+                </div>
+                <p className="comment-text">{c.message}</p>
+                <button type="button" className="comment-reply-btn" onClick={() => setReplyTo(c._id)}>
+                  <i className="fa-solid fa-reply" aria-hidden="true" /> Reply
+                </button>
+
+                {replies(c._id).length > 0 && (
+                  <ul className="comment-list comment-list--nested">
+                    {replies(c._id).map((r) => (
+                      <li key={r._id} className="comment-item">
+                        <span className="comment-avatar comment-avatar--sm" aria-hidden="true">
+                          {initial(r.name)}
+                        </span>
+                        <div className="comment-body">
+                          <div className="comment-head">
+                            <strong className="comment-name">{r.name}</strong>
+                            {r.createdAt && <span className="comment-date">{formatDate(r.createdAt)}</span>}
+                          </div>
+                          <p className="comment-text">{r.message}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="comment-respond">
-        <h4 className="mb-3">{replyTo ? "Write a Reply" : "Write a Review"}</h4>
+        <h4 className="comment-respond__heading">{replyTo ? "Write a Reply" : "Leave a Comment"}</h4>
+        {replyingTo && (
+          <p className="comment-respond__replying">
+            Replying to <strong>{replyingTo}</strong>
+          </p>
+        )}
         <form onSubmit={submit} className="row g-3">
           <div className="col-md-6">
-            <input className="form-control" placeholder="Name *" required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
+            <label className="comment-label" htmlFor="comment-name">
+              Name <span aria-hidden="true">*</span>
+            </label>
+            <input
+              id="comment-name"
+              className="form-control"
+              placeholder="Your name"
+              required
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+            />
           </div>
           <div className="col-md-6">
-            <input className="form-control" type="email" placeholder="Email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
+            <label className="comment-label" htmlFor="comment-email">
+              Email
+            </label>
+            <input
+              id="comment-email"
+              className="form-control"
+              type="email"
+              placeholder="Not published"
+              value={form.email}
+              onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+            />
           </div>
           <div className="col-12">
-            <textarea className="form-control" rows={4} placeholder="Message *" required value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} />
+            <label className="comment-label" htmlFor="comment-message">
+              Message <span aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="comment-message"
+              className="form-control"
+              rows={4}
+              placeholder="Share your thoughts…"
+              required
+              value={form.message}
+              onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
+            />
           </div>
-          <div className="col-12 d-flex gap-2">
+          <div className="col-12 d-flex flex-wrap gap-2">
             <button type="submit" className="btn btn-primary" disabled={saving}>
-              {saving ? "Posting…" : "Post Comment"}
+              {saving ? "Posting…" : replyTo ? "Post Reply" : "Post Comment"}
             </button>
             {replyTo && (
               <button type="button" className="btn btn-outline-secondary" onClick={() => setReplyTo(null)}>
@@ -113,4 +173,8 @@ export function BlogComments({ blogId }: BlogCommentsProps) {
       </div>
     </div>
   );
+}
+
+function initial(name: string) {
+  return (name || "?").trim().charAt(0).toUpperCase();
 }

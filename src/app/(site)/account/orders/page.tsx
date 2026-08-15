@@ -18,12 +18,16 @@ interface MyOrder {
 }
 
 export default function MyOrdersPage() {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { isAuthenticated, isInitialized } = useAuthStore();
   const router = useRouter();
   const [orders, setOrders] = useState<MyOrder[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Same as the order detail page: the session is still loading on the first
+    // render, so redirecting before it settles logs the customer out of their
+    // own order list.
+    if (!isInitialized) return;
     if (!isAuthenticated) {
       router.push("/login?redirect=/account/orders");
       return;
@@ -38,7 +42,7 @@ export default function MyOrdersPage() {
         setLoading(false);
       }
     })();
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, isInitialized, router]);
 
   return (
     <>

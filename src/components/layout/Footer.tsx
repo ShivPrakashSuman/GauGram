@@ -12,7 +12,7 @@ export function Footer() {
   const { settings } = usePublicSettings();
   const address =
     settingStr(settings, "company_address", "Kaithoon Kota Rajasthan (325001)");
-  const email = settingStr(settings, "support_email", "info@gaugram.com");
+  const email = settingStr(settings, "support_email", "info@gaugram.in");
   const phone = settingStr(settings, "support_phone", "+91-9057760469");
   const hours = settingStr(settings, "business_hours", "Monday – Saturday: 10am – 7pm");
   const footerText = settingStr(

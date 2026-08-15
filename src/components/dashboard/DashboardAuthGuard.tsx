@@ -4,10 +4,9 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "@/lib/auth-client";
 import { canAccessRoute } from "@/lib/dashboard/role-nav";
+import { isStaffRole } from "@/lib/auth-redirect";
 
-export function isStaffRole(role?: string) {
-  return ["super_admin", "admin", "employee", "farmer"].includes(role || "");
-}
+export { isStaffRole };
 
 export function DashboardAuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();

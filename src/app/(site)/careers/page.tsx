@@ -16,7 +16,7 @@ export default function CareersPage() {
           <h2>Careers at GauGram</h2>
           <p>
             We are always looking for passionate people in dairy operations, bakery, delivery,
-            and customer service. Send your resume to info@gaugram.com.
+            and customer service. Send your resume to info@gaugram.in.
           </p>
         </>
       }

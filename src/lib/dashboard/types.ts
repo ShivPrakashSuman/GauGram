@@ -57,4 +57,6 @@ export interface DashboardOrder {
   trackingHistory?: Array<{ status: string; note?: string; at: string }>;
   notes?: string;
   invoice?: string;
+  /** 'online' | 'pos' | 'counter' — only online orders carry a delivery code. */
+  channel?: string;
 }

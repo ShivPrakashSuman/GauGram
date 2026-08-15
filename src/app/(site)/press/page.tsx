@@ -14,7 +14,7 @@ export default function PressPage() {
       fallback={
         <>
           <h2>Press & Media</h2>
-          <p>For media inquiries contact info@gaugram.com or call +91-9057760469.</p>
+          <p>For media inquiries contact info@gaugram.in or call +91-9057760469.</p>
         </>
       }
     />

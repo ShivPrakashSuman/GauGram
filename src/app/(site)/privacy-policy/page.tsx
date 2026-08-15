@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         <>
           <h2>Privacy Policy</h2>
           <p>GauGram respects your privacy. We collect only information necessary to process orders and improve our services.</p>
-          <p>Contact us at info@gaugram.com for data requests.</p>
+          <p>Contact us at info@gaugram.in for data requests.</p>
         </>
       }
     />

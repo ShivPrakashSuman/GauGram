@@ -3,9 +3,10 @@
 import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { DeliveryOtpPanel } from "@/components/dashboard/DeliveryOtpPanel";
 import { api, fetchApi, patchApi, postApi } from "@/lib/api";
 import type { DashboardOrder } from "@/lib/dashboard/types";
-import { formatDate, formatPrice } from "@/lib/utils";
+import { formatDate, formatPrice, getApiErrorMessage } from "@/lib/utils";
 
 const ORDER_STATUSES = ["Pending", "Confirmed", "Packed", "Delivered", "Cancelled"];
 const PAYMENT_STATUSES = ["pending", "paid", "failed", "refunded"];
@@ -46,8 +47,10 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       await patchApi(`/orders/${id}/status`, { status, note: note || undefined });
       setMessage("Status updated");
       load();
-    } catch {
-      setMessage("Failed to update status");
+    } catch (err) {
+      // The server explains *why* — most usefully "confirm with the customer's
+      // OTP" — and swallowing that left the button looking simply broken.
+      setMessage(getApiErrorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -75,8 +78,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       await patchApi(`/orders/${id}/status`, { status: "Delivered", note: "Marked delivered" });
       setStatus("Delivered");
       load();
-    } catch {
-      setMessage("Could not mark as delivered");
+    } catch (err) {
+      setMessage(getApiErrorMessage(err));
     }
   }
 
@@ -233,6 +236,13 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
             </ul>
           </div>
         )}
+
+        <DeliveryOtpPanel
+          orderId={order._id}
+          orderStatus={order.status}
+          channel={order.channel}
+          onVerified={load}
+        />
 
         <div className="dash-card lg:col-span-2">
           <h3 className="font-semibold mb-3">Payment status</h3>

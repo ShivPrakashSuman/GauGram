@@ -31,6 +31,29 @@ const orderSchema = new Schema({
   status: { type: String, enum: Object.values(ORDER_STATUS), default: ORDER_STATUS.PENDING, index: true },
   deliveryAddress: { street: String, city: String, pincode: String, lat: Number, lng: Number },
   deliveryDistanceKm: Number,
+  /**
+   * Proof-of-delivery code. The customer is told the six digits; the rider has
+   * to type them back before the order can be marked Delivered.
+   *
+   * `code` is `select: false` and that is load-bearing. A rider can open every
+   * order in the dashboard, so a plain code returned alongside the rest of the
+   * document would let them close a delivery from the sofa — exactly what this
+   * is meant to prevent. Mongoose therefore omits it from every query unless a
+   * route asks for it by name, and only the customer's own order endpoint does.
+   * Verification never needs it either: that path compares against `codeHash`.
+   */
+  deliveryOtp: {
+    code: { type: String, select: false },
+    codeHash: String,
+    issuedAt: Date,
+    expiresAt: Date,
+    attempts: { type: Number, default: 0 },
+    verifiedAt: Date,
+    verifiedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    lastSentAt: Date,
+    sendCount: { type: Number, default: 0 },
+    channels: [String],
+  },
   invoice: { type: Schema.Types.ObjectId, ref: 'Invoice' },
   notes: String,
   trackingHistory: [{ status: String, note: String, at: { type: Date, default: Date.now } }],

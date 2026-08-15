@@ -59,9 +59,8 @@ export function getNavForRole(role?: UserRole, department?: string): NavItem[] {
   return [];
 }
 
-export function canAccessDashboard(role?: string) {
-  return ["super_admin", "admin", "employee", "farmer"].includes(role || "");
-}
+/** Same rule as `isStaffRole`; kept as a name that reads better at call sites. */
+export { isStaffRole as canAccessDashboard } from "@/lib/auth-redirect";
 
 export function isDeliveryEmployee(department?: string) {
   return department === "delivery";

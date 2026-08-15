@@ -1,217 +1,285 @@
-# GauGram Dairy & Bakery
+# 🥛 GauGram Dairy & Bakery
 
-GauGram is a full-featured dairy and bakery e-commerce platform built with Next.js. It includes a customer-facing storefront, authentication, cart and checkout flow, dashboard for managing products/orders/customers, and CMS-driven content for the public site.
+<div align="center">
+  <img src="public/assets/images/logo.png" alt="GauGram Logo" width="220" style="border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);" />
+  
+  <h3>Fresh Dairy & Bakery E-Commerce Platform</h3>
+  <p><strong>Modern, Fast, and Feature-Rich</strong></p>
+  
+  [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
+  [![React](https://img.shields.io/badge/React-19-blue?logo=react)](https://react.dev)
+  [![TypeScript](https://img.shields.io/badge/TypeScript-5+-blue?logo=typescript)](https://www.typescriptlang.org)
+  [![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-blue?logo=tailwindcss)](https://tailwindcss.com)
+  [![MongoDB](https://img.shields.io/badge/MongoDB-Latest-green?logo=mongodb)](https://www.mongodb.com)
+  
+</div>
 
-## Overview
+---
 
-This project powers the public website and admin experience for a local dairy brand with:
+## 📱 About
 
-- Product browsing and category-based store pages
-- Cart, wishlist, and checkout flow
-- Customer authentication and account management
-- Razorpay online payments and COD option
-- Dashboard for products, orders, payments, customers, and CMS settings
-- Email and WhatsApp notification support
-- SEO metadata and public settings management
-- MongoDB-backed data storage and Better Auth session handling
+GauGram is a **full-featured dairy and bakery e-commerce platform** built with cutting-edge technologies. It provides a seamless shopping experience for customers and powerful tools for business management.
 
-## Tech Stack
+### ✨ Key Features
 
-- Next.js 16
-- React 19
-- TypeScript
-- Tailwind CSS
-- MongoDB + Mongoose
-- Better Auth
-- Zustand for client state
-- Recharts and TanStack Table for analytics/dashboard views
-- Framer Motion + Swiper for UI/animation interactions
-- Razorpay payment gateway
-- Nodemailer + Twilio for notifications
+- 🛒 **Smart Shopping** - Product browsing, category-based store, cart & wishlist
+- 🔐 **Secure Auth** - Customer authentication & account management
+- 💳 **Flexible Payments** - Razorpay online payments + Cash on Delivery
+- 📊 **Admin Dashboard** - Manage products, orders, customers, analytics
+- 📧 **Smart Notifications** - Email & WhatsApp support
+- 📈 **SEO Ready** - Optimized metadata & public settings
+- 🚀 **High Performance** - MongoDB-backed, optimized caching
+- 🎨 **Beautiful UI** - Responsive design with smooth animations
 
-## Project Structure
+## 🛠️ Tech Stack
 
-```bash
-.
-├── public/
+| Category | Technologies |
+|----------|---|
+| **Frontend** | Next.js 16, React 19, TypeScript, Tailwind CSS |
+| **Styling** | Framer Motion, Swiper, Recharts |
+| **Backend** | Node.js, MongoDB, Mongoose |
+| **Auth** | Better Auth |
+| **Payments** | Razorpay |
+| **Notifications** | Nodemailer, Twilio (WhatsApp) |
+| **State Management** | Zustand |
+| **Tools** | ESLint, ImageKit |
+
+## 📁 Project Structure
+
+```
+GauGram/
+├── 📄 public/              # Static assets
 │   └── assets/
-├── scripts/
-├── src/
-│   ├── app/
-│   ├── components/
-│   ├── contexts/
-│   ├── hooks/
-│   ├── lib/
-│   ├── stores/
-│   ├── styles/
-│   └── types/
-├── .eslintrc.*
-├── next.config.ts
-├── package.json
-├── tsconfig.json
-├── README.md
-└── ...
+│       ├── css/            # Stylesheets
+│       ├── images/         # Images & logos
+│       ├── icone/          # Icons
+│       ├── js/             # Client-side scripts
+│       └── vendor/         # Third-party libraries
+├── 📄 scripts/             # Database seed scripts
+├── 📄 src/
+│   ├── app/                # Next.js app router
+│   │   ├── (site)/        # Public website routes
+│   │   ├── (auth)/        # Authentication routes
+│   │   ├── api/           # API endpoints
+│   │   └── dashboard/     # Admin dashboard
+│   ├── components/         # Reusable React components
+│   ├── contexts/           # React context providers
+│   ├── hooks/              # Custom React hooks
+│   ├── lib/                # Utilities & helpers
+│   ├── stores/             # Zustand state stores
+│   ├── types/              # TypeScript definitions
+│   └── styles/             # Global styles
+└── 📄 Configuration files
 ```
 
-## Prerequisites
+## 📋 Prerequisites
 
-Before running the project, make sure you have:
+Before getting started, ensure you have:
 
-- Node.js 20+
-- npm
-- MongoDB instance or connection string
-- Razorpay account (for online payments)
-- SMTP email provider or mail configuration
-- Twilio account (optional, for WhatsApp notifications)
+| Requirement | Version |
+|---|---|
+| **Node.js** | 20+ |
+| **npm** | Latest |
+| **MongoDB** | Cloud or Local Instance |
+| **Git** | Latest |
 
-## Installation
+### Optional Services
+- 💳 **Razorpay Account** - For online payments
+- 📧 **SMTP Provider** - For email notifications (Gmail, SendGrid, etc.)
+- 💬 **Twilio Account** - For WhatsApp notifications
+
+## ⚙️ Installation & Setup
+
+### 1️⃣ Clone & Install
 
 ```bash
+git clone https://github.com/yourusername/gaugram.git
+cd gaugram
 npm install
 ```
 
-## Environment Variables
+### 2️⃣ Configure Environment
 
-Create a `.env.local` file in the project root with variables similar to the following:
+Create a `.env.local` file in the project root:
 
 ```bash
-# App URL
+# App
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 
-# MongoDB
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/<database-name>?retryWrites=true&w=majority
+# Database
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>/<database>?retryWrites=true&w=majority
 
-# Razorpay
-RAZORPAY_KEY_ID=your_razorpay_key_id
-RAZORPAY_KEY_SECRET=your_razorpay_key_secret
+# Authentication
+BETTER_AUTH_SECRET=your_secret_key
+BETTER_AUTH_URL=http://localhost:3000
 
-# Email / Notifications
+# Payments (Razorpay Test Mode)
+RAZORPAY_KEY_ID=rzp_test_xxxxxxxxx
+RAZORPAY_KEY_SECRET=xxxxxxxxxxxxxx
+
+# Email Notifications
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=your-email@gmail.com
 SMTP_PASSWORD=your-app-password
 SMTP_FROM=your-email@gmail.com
 
-# Twilio (optional)
+# WhatsApp (Optional)
 TWILIO_SID=your_twilio_sid
 TWILIO_AUTH=your_twilio_auth_token
 TWILIO_WHATSAPP_FROM=whatsapp:+14155238886
 
-# Optional image/media config
-IMAGEKIT_PRIVATE_KEY=your_imagekit_private_key
-API_ALLOWED_ORIGINS=http://localhost:3000
-MONTHLY_NOTIFY_DAY=1
+# Image Storage
+IMAGEKIT_PUBLIC_KEY=your_public_key
+IMAGEKIT_PRIVATE_KEY=your_private_key
+IMAGEKIT_URL_ENDPOINT=your_url_endpoint
 ```
 
-> If `NEXT_PUBLIC_APP_URL` is missing, the app falls back to `http://localhost:3000`.
+### 3️⃣ Seed Database (Optional)
 
-## Run the Project
+```bash
+npm run seed
+```
 
-### Development
+### 4️⃣ Start Development
 
 ```bash
 npm run dev
 ```
 
-Then open:
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-- Frontend: http://localhost:3000
+## 🚀 Quick Commands
 
-### Production build
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start development server |
+| `npm run build` | Create production build |
+| `npm run start` | Run production build |
+| `npm run lint` | Lint codebase |
+| `npm run seed` | Seed database with initial data |
+
+---
+
+## 📦 Features in Detail
+
+### 🛍️ Public Website
+
+- 🏠 **Homepage** - Banners, categories, featured products, testimonials
+- 🏪 **Shop** - Product listing, filtering, search, sorting
+- 📦 **Cart & Checkout** - Add/remove items, apply discounts, secure checkout
+- ❤️ **Wishlist** - Save favorite products for later
+- 📋 **Order Tracking** - Track delivery status in real-time
+- 📚 **Blog** - Content management system for articles
+- ℹ️ **Info Pages** - About, FAQ, Contact, Terms, Privacy, etc.
+- 📍 **Store Locator** - Find nearby stores
+
+### 🔐 Authentication & Security
+
+- 👤 **Customer Accounts** - Secure registration & login
+- 🔑 **Password Recovery** - Email-based reset flow
+- 👥 **Role-Based Access** - Admin, Staff, Customer roles
+- 🍪 **Session Management** - Cookie & token-based auth via Better Auth
+
+### 📊 Admin Dashboard
+
+- 📈 **Analytics** - Sales, revenue, customer insights
+- 🛒 **Product Management** - Add, edit, organize products
+- 📦 **Order Management** - Track and manage orders
+- 👥 **Customer Management** - View customer details & history
+- 💰 **Payment Ledger** - Track payments & transactions
+- 📧 **Notifications** - Configure email & WhatsApp alerts
+- ⚙️ **Settings** - Manage app configuration & SEO
+
+### 💳 Payment & Orders
+
+- 💵 **Razorpay Integration** - Secure online payments
+- 🚚 **Cash on Delivery** - COD option for customers
+- ✅ **Payment Verification** - Server-side signature validation
+- 📊 **Payment History** - Track all transactions
+
+### 📧 Notifications
+
+- 📨 **Email Alerts** - Order updates, promotions
+- 💬 **WhatsApp Messages** - Order status via WhatsApp (Twilio)
+- 📅 **Scheduled Notifications** - Monthly reminders
+- 🔔 **Smart Alerts** - Payment & delivery notifications
+
+---
+
+## 🔧 Configuration
+
+### Database Setup
 
 ```bash
-npm run build
-npm run start
+# Connect to MongoDB Atlas or local instance
+# Ensure database name is in the URI path
+mongodb+srv://user:password@cluster.mongodb.net/gaugram
 ```
 
-## Available Scripts
+### Email Service
 
+- Supports Gmail, SendGrid, AWS SES
+- Configure SMTP credentials in `.env.local`
+
+### Image Management
+
+- Integrated with ImageKit for image optimization
+- Automatic thumbnail generation
+- CDN delivery for fast loading
+
+---
+
+## ❓ Troubleshooting
+
+### 🔴 MongoDB Connection Error
 ```bash
-npm run dev     # run in development mode
-npm run build   # create production build
-npm run start   # run production build
-npm run lint    # lint the codebase
+✓ Check MONGODB_URI is set
+✓ Verify database name is in URI
+✓ Ensure MongoDB cluster is accessible
+✓ Check network connectivity
 ```
 
-## Features in Detail
+### 🔴 Razorpay Payment Failed
+```bash
+✓ Verify RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET
+✓ Confirm test/live mode matches credentials
+✓ Check API permissions in Razorpay dashboard
+```
 
-### Public Website
+### 🔴 Emails Not Sending
+```bash
+✓ Verify SMTP credentials
+✓ Enable "Less secure apps" (Gmail)
+✓ Check SMTP_FROM is valid
+✓ Verify recipient email is correct
+```
 
-The site includes:
+### 🔴 WhatsApp Integration Issues
+```bash
+✓ Validate Twilio credentials
+✓ Confirm phone numbers are in correct format
+✓ Check Twilio account balance
+✓ Verify Twilio WhatsApp sandbox is active
+```
 
-- Homepage with banners, category blocks, highlights and featured products
-- Shop section with product listing and filtering
-- About, contact, FAQ, store locator, blog, and legal pages
-- Cart, wishlist, and order tracking pages
-
-### Authentication and Roles
-
-- Customer registration/login using Better Auth
-- Role-based dashboard access for staff/admin flows
-- Session handling via cookies and bearer tokens
-
-### Dashboard
-
-The admin area is designed for:
-
-- Product management
-- Orders and order status tracking
-- Customer management
-- Payment records and ledger awareness
-- Store settings / public settings / SEO controls
-- Notification configuration and analytics overview
-
-### Payment Integration
-
-- COD support is available
-- Razorpay online payments are integrated for checkout and verification
-- Payment signature verification is handled server-side
-
-### Content and Settings
-
-The app reads configurable data from settings and CMS sections, including:
-
-- homepage configuration
-- public site data
-- SEO values
-- business settings and notification credentials
-
-## Important Notes
-
-- MongoDB URI must include a database name in the path, for example `mongodb://.../<dbName>`.
-- The app expects `MONGODB_URI` and related secrets to be configured before startup.
-- For password reset and auth flows, make sure the frontend URL is correctly set in the environment.
-- Some features such as email, WhatsApp, and Razorpay require valid credentials to function.
-
-## Common Troubleshooting
-
-### MongoDB connection error
-
-Check that:
-
-- `MONGODB_URI` is defined
-- the database name is present in the URI
-- your MongoDB cluster is reachable from the environment
-
-### Payment issues
-
-Check:
-
-- `RAZORPAY_KEY_ID`
-- `RAZORPAY_KEY_SECRET`
-- correct Razorpay mode and account configuration
-
-### Email/WhatsApp not sending
-
-Verify:
-
-- `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`
-- `TWILIO_SID`, `TWILIO_AUTH`, `TWILIO_WHATSAPP_FROM`
+---
 
 ## License
 
-This project is private and intended for the GauGram business workflow. Please follow your organization’s internal usage and distribution rules before sharing or deploying publicly.
+This project is **private and proprietary** to GauGram. Unauthorized copying, distribution, or use is prohibited without explicit permission.
 
-## Support
+---
 
-For setup help or deployment questions, contact the project maintainer or the internal engineering team managing this application.
+## 💬 Support & Contact
+
+📧 **Email:** shivsuman600@gmail.com  
+📱 **Phone:** 9057760469  
+🌐 **Website:** [gaugram.in](https://gaugram.in)
+
+---
+
+<div align="center">
+  <p><strong>Made with ❤️ for GauGram Dairy & Bakery</strong></p>
+  <p>© 2024 GauGram. All rights reserved.</p>
+</div>

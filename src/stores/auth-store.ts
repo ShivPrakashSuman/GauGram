@@ -1,9 +1,7 @@
 import { useSession } from "@/lib/auth-client";
 import { canAccessDashboard } from "@/lib/dashboard/role-nav";
 
-export function isStaffRole(role?: string) {
-  return ["super_admin", "admin", "employee", "farmer"].includes(role || "");
-}
+export { isStaffRole } from "@/lib/auth-redirect";
 
 interface AuthState {
   user: any;

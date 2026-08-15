@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(npm -v)",
-      "Bash(npm install *)",
-      "Bash(python3 -)"
-    ]
-  }
-}

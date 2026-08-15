@@ -6,6 +6,7 @@ import { useMounted } from "@/hooks/useMounted";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { useCartStore } from "@/stores/cart-store";
 import {
+  settingBool,
   settingStr,
   socialLinksFromSettings,
   usePublicSettings,
@@ -43,6 +44,9 @@ export function Header() {
   const hours = settingStr(settings, "business_hours", "9:00 am - 5:00 pm");
   const announcement = settingStr(settings, "announcement_text");
   const phone = settingStr(settings, "support_phone", "9057760469");
+  // Settings → Company Info. Defaults to on so the box keeps showing on any
+  // install that has never touched the toggle.
+  const showCallBox = settingBool(settings, "header_call_box_enabled", true);
   const socials = socialLinksFromSettings(settings);
 
   useEffect(() => {
@@ -174,7 +178,7 @@ export function Header() {
                 </Link>
                 <button
                   type="button"
-                  className="header-icon-btn mx-1 me-md-3 me-xl-4 position-relative border-0 bg-transparent"
+                  className="header-icon-btn position-relative border-0 bg-transparent"
                   aria-label="Cart"
                   onClick={() => useCartStore.getState().setOpen(true)}
                 >
@@ -188,16 +192,21 @@ export function Header() {
                     </span>
                   )}
                 </button>
-                {/* Only on very wide screens: with the account button added, keeping this
-                    at xl squeezed the nav onto two lines. The number is still in the
-                    footer and on the contact page. */}
-                <div className="header-phone-numbers d-none d-xxl-inline-grid">
-                  <span className="intro-text">Call and Order in</span>
-                  <a href={`tel:${phone.replace(/\s/g, "")}`} className="phone-number fw-bold">
-                    <i className="fa fa-phone me-1" /> {phone}
-                  </a>
-                </div>
+                {/* Login/account sits immediately left of the call box, so the
+                    phone number stays the last thing on the row. */}
                 <AccountButton />
+                {/* Only on very wide screens: keeping this at xl squeezed the nav
+                    onto two lines. The number is still in the footer and on the
+                    contact page. Hidden entirely when the shop turns it off in
+                    Settings → Company Info. */}
+                {showCallBox && (
+                  <div className="header-phone-numbers d-none d-xxl-inline-grid">
+                    <span className="intro-text">Call and Order in</span>
+                    <a href={`tel:${phone.replace(/\s/g, "")}`} className="phone-number fw-bold">
+                      <i className="fa fa-phone me-1" /> {phone}
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
           </div>
