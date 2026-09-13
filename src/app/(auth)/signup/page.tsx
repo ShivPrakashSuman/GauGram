@@ -58,8 +58,8 @@ function SignupForm() {
       <div className="auth-card w-full max-w-md rounded-lg p-8">
         <div className="text-center mb-6">
           <Link href="/" className="logo auth-logo">
-            <img src="/assets/images/logo.png" className="dark-logo" alt="GauGram" width={220} />
-            <img src="/assets/images/white-logo.png" className="white-logo" alt="GauGram" width={220} />
+            <img src="/assets/images/logo-sm.webp" className="dark-logo" alt="GauGram" width={220} />
+            <img src="/assets/images/white-logo-sm.webp" className="white-logo" alt="GauGram" width={220} />
           </Link>
           <h5 className="text-2xl font-bold">Create Account</h5>
         </div>
@@ -91,7 +91,7 @@ function SignupForm() {
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               required
-              minLength={6}
+              minLength={8}
             />
           </div>
           <div>
@@ -101,7 +101,7 @@ function SignupForm() {
               value={form.confirmPassword}
               onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
               required
-              minLength={6}
+              minLength={8}
             />
           </div>
           <button type="submit" className="btn btn-primary w-100" disabled={loading}>

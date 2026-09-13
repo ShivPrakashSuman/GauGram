@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useAuthStore } from "@/stores/auth-store";
-import { fetchApi } from "@/lib/api";
-import { formatDate, formatPrice } from "@/lib/utils";
+import { fetchApi, putApi } from "@/lib/api";
+import { formatDate, formatPrice, getApiErrorMessage } from "@/lib/utils";
 
 interface EmployeeMe {
   employeeCode?: string;
@@ -36,6 +37,86 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
+/**
+ * Sign-in details, editable by their owner.
+ *
+ * An admin registers a farmer or an employee with a phone number and often no
+ * email, so this is where the person adds one themselves — after which either
+ * the phone number or the email signs them in.
+ */
+function LoginDetailsCard() {
+  const [form, setForm] = useState({ name: "", email: "", phone: "" });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetchApi<{ user: { name?: string; email?: string; phone?: string } }>("/auth/profile")
+      .then(({ user }) =>
+        setForm({ name: user.name ?? "", email: user.email ?? "", phone: user.phone ?? "" })
+      )
+      .catch(() => toast.error("Could not load your sign-in details"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const email = form.email.trim();
+      await putApi("/auth/profile", { name: form.name.trim(), email, phone: form.phone.trim() });
+      toast.success(email ? "Saved — you can now sign in with this email too" : "Saved");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (loading) return <div className="dash-skeleton h-48 rounded-lg" />;
+
+  return (
+    <form onSubmit={onSubmit} className="dash-card max-w-2xl">
+      <h3 className="font-semibold mb-1">Sign-in details</h3>
+      <p className="text-xs text-gray-500 mb-4">
+        You can sign in with either your phone number or your email address. An email is optional —
+        add one here if your admin did not, and leave it blank if you don&apos;t have one.
+      </p>
+      <div className="dash-form-grid cols-2">
+        <div>
+          <label className="dash-label">Name</label>
+          <input
+            className="dash-input"
+            required
+            value={form.name}
+            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+          />
+        </div>
+        <div>
+          <label className="dash-label">Phone</label>
+          <input
+            className="dash-input"
+            value={form.phone}
+            onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+          />
+        </div>
+        <div className="col-span-full">
+          <label className="dash-label">Email</label>
+          <input
+            className="dash-input"
+            type="email"
+            value={form.email}
+            onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+            placeholder="Not added yet"
+          />
+        </div>
+      </div>
+      <button type="submit" className="dash-btn-primary mt-4" disabled={saving}>
+        {saving ? "Saving…" : "Save"}
+      </button>
+    </form>
+  );
+}
+
 export default function MyProfilePage() {
   const user = useAuthStore((s) => s.user);
   const role = user?.role;
@@ -62,6 +143,12 @@ export default function MyProfilePage() {
 
   return (
     <DashboardShell title="My Profile">
+      {/* Editable regardless of which profile row exists behind the account —
+          someone whose farmer/employee record is still missing must not be
+          locked out of adding their own email. */}
+      <div className="mb-6">
+        <LoginDetailsCard />
+      </div>
       {loading ? (
         <p className="text-gray-400">Loading…</p>
       ) : error ? (

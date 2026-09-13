@@ -78,6 +78,8 @@ export async function POST(request: Request) {
           receipt: `KHATA-${String(payment._id).slice(-10)}`,
           notes: { customer: String(customer._id), paymentId: String(payment._id) },
         });
+        // Stored so verification can prove the signature belongs to this row.
+        await CustomerPayment.updateOne({ _id: payment._id }, { razorpayOrderId: rzp.id });
         gateway = { key: pay.keyId, orderId: rzp.id, amount: rzp.amount, currency: rzp.currency };
       } catch (err: any) {
         console.error('Razorpay khata order failed:', err?.message);

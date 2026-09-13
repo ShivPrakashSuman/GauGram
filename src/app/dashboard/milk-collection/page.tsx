@@ -8,7 +8,8 @@ import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { deleteApi, fetchApi, postApi, putApi } from "@/lib/api";
 import { fetchDashboardList } from "@/lib/dashboard/api";
 import type { DashboardFarmer, MilkCollectionRow } from "@/lib/dashboard/entities";
-import { formatDate, formatPrice } from "@/lib/utils";
+import { milkCollectionColumns } from "@/lib/dashboard/milk-columns";
+import { formatPrice, getApiErrorMessage, toDateInput } from "@/lib/utils";
 import { calculateMilkPreview } from "@/lib/milk-pricing";
 import { toast } from "sonner";
 import { fetchPaginatedApi } from "@/lib/api";
@@ -19,10 +20,13 @@ const emptyForm = {
   fatPercentage: 4,
   snf: 8.5,
   quantity: 0,
-  ratePerLiter: 45,
+  // Blank means "use the standard FAT-tier rate". It used to default to 45,
+  // which reads like a per-litre price but is multiplied by the FAT percentage —
+  // a 4% entry was priced four times over.
+  ratePerLiter: 0,
   fixedPricePerLiter: 0,
   session: "morning",
-  collectionDate: new Date().toISOString().slice(0, 10),
+  collectionDate: toDateInput(),
   notes: "",
 };
 
@@ -107,19 +111,36 @@ export default function MilkCollectionPage() {
     const monthKey = `${yearFilter}-${String(monthFilter).padStart(2, "0")}`;
     setMarkingPaid(true);
     try {
+      // Records a real payment for whatever is still open, so the farmer's khata
+      // shows how the month was cleared rather than just flipping flags.
       await postApi("/milk-collection/mark-month-paid", { farmerId: farmerFilter, monthKey });
+      toast.success("Month settled");
       load();
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
     } finally {
       setMarkingPaid(false);
     }
   }
 
   function exportCsv() {
-    const header = "Date,Farmer,Qty,Fat,Amount,Paid\n";
+    const header = "Date,Farmer,Type,Qty,Fat,SNF,Rate,Amount,Paid\n";
     const lines = rows.map((r) => {
       const farmerName =
         typeof r.farmer === "object" && r.farmer?.name ? r.farmer.name : "";
-      return `${r.collectionDate},${farmerName},${r.quantity},${r.fatPercentage},${r.totalAmount},${r.isPaid ? "yes" : "no"}`;
+      const fixed = r.pricingType === "fixed";
+      // Blank rather than 0 for a column this entry's pricing never fills in.
+      return [
+        r.collectionDate,
+        farmerName,
+        fixed ? "fixed" : "fat_snf",
+        r.quantity,
+        fixed ? "" : (r.fatPercentage ?? ""),
+        fixed ? "" : (r.snf ?? ""),
+        r.ratePerLiter ?? "",
+        r.totalAmount,
+        r.isPaid ? "yes" : "no",
+      ].join(",");
     });
     const blob = new Blob([header + lines.join("\n")], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
@@ -164,7 +185,7 @@ export default function MilkCollectionPage() {
       fixedPricePerLiter: row.ratePerLiter ?? 0,
       session: row.session ?? "morning",
       collectionDate: row.collectionDate
-        ? new Date(row.collectionDate).toISOString().slice(0, 10)
+        ? toDateInput(new Date(row.collectionDate))
         : emptyForm.collectionDate,
       notes: row.notes ?? "",
     });
@@ -192,8 +213,11 @@ export default function MilkCollectionPage() {
     try {
       if (editing) await putApi(`/milk-collection/${editing._id}`, payload);
       else await postApi("/milk-collection", payload);
+      toast.success(editing ? "Collection updated" : "Collection recorded");
       setModalOpen(false);
       load();
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -212,59 +236,33 @@ export default function MilkCollectionPage() {
     [form]
   );
 
+  // Columns follow the entries on screen: a fixed-price month drops the FAT and
+  // SNF columns it never fills in, a mixed month shows both and labels each row.
   const columns = useMemo<ColumnDef<MilkCollectionRow, unknown>[]>(
-    () => [
-      { accessorKey: "collectionNumber", header: "#" },
-      {
-        id: "farmer",
-        header: "Farmer",
-        cell: ({ row }) =>
-          typeof row.original.farmer === "object" && row.original.farmer?.name
-            ? row.original.farmer.name
-            : "—",
-      },
-      {
-        accessorKey: "collectionDate",
-        header: "Date",
-        cell: ({ getValue }) => formatDate(getValue() as string),
-      },
-      { accessorKey: "quantity", header: "Qty (L)" },
-      { accessorKey: "fatPercentage", header: "Fat" },
-      { accessorKey: "snf", header: "SNF" },
-      {
-        accessorKey: "totalAmount",
-        header: "Amount",
-        cell: ({ getValue }) => formatPrice((getValue() as number) ?? 0),
-      },
-      {
-        accessorKey: "isPaid",
-        header: "Status",
-        cell: ({ getValue }) => (
-          <span className={getValue() ? "text-green-400" : "text-amber-400"}>
-            {getValue() ? "Paid" : "Unpaid"}
-          </span>
-        ),
-      },
-      {
-        id: "actions",
-        header: "",
-        cell: ({ row }) => (
-          <div className="flex gap-2">
-            {!row.original.isPaid && (
-              <>
-                <button type="button" className="dash-btn-ghost text-xs" onClick={() => openEdit(row.original)}>
-                  Edit
-                </button>
-                <button type="button" className="dash-btn-danger text-xs" onClick={() => setDeleteId(row.original._id)}>
-                  Delete
-                </button>
-              </>
-            )}
-          </div>
-        ),
-      },
-    ],
-    []
+    () =>
+      milkCollectionColumns(rows, {
+        showNumber: true,
+        showFarmer: true,
+        actions: {
+          id: "actions",
+          header: "",
+          cell: ({ row }) => (
+            <div className="flex gap-2">
+              {!row.original.isPaid && (
+                <>
+                  <button type="button" className="dash-btn-ghost text-xs" onClick={() => openEdit(row.original)}>
+                    Edit
+                  </button>
+                  <button type="button" className="dash-btn-danger text-xs" onClick={() => setDeleteId(row.original._id)}>
+                    Delete
+                  </button>
+                </>
+              )}
+            </div>
+          ),
+        },
+      }),
+    [rows]
   );
 
   return (
@@ -424,15 +422,19 @@ export default function MilkCollectionPage() {
                     />
                   </div>
                   <div className="col-span-full">
-                    <label className="dash-label">Per FAT rate (₹)</label>
+                    <label className="dash-label">Rate per FAT point (₹)</label>
                     <input
                       className="dash-input"
                       type="number"
                       min={0}
+                      step="0.1"
                       value={form.ratePerLiter}
                       onChange={(e) => setForm((f) => ({ ...f, ratePerLiter: Number(e.target.value) }))}
                     />
-                    <p className="text-xs text-gray-500 mt-1">Leave default or override farmer rate.</p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Amount = litres × FAT % × this rate. Leave 0 to use the standard rate for that
+                      FAT level.
+                    </p>
                   </div>
                 </>
               ) : (

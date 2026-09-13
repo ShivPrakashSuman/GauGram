@@ -18,6 +18,66 @@ export interface DashboardCustomer {
   totalSpent?: number;
   avatar?: AvatarField;
   createdAt?: string;
+  /** Khata figures — attached by the list endpoint, not stored on the row. */
+  outstanding?: number;
+  currentDue?: number;
+  previousDue?: number;
+  entries?: number;
+  lastEntryAt?: string | null;
+}
+
+/** One month of a customer's khata: goods taken against money received. */
+export interface CustomerMonth {
+  monthKey: string;
+  label: string;
+  billed: number;
+  paid: number;
+  outstanding: number;
+  /** Same number as `outstanding`, under the name the payment dialog expects. */
+  due: number;
+  entries: number;
+  status: "paid" | "partial" | "unpaid";
+}
+
+export interface CustomerDeliveryRow {
+  _id: string;
+  deliveryDate: string;
+  items: { name: string; qty: number; unit?: string; rate: number; amount: number }[];
+  totalAmount: number;
+  monthKey: string;
+  notes?: string;
+}
+
+export interface CustomerPaymentRow {
+  _id: string;
+  amount: number;
+  paidAt: string;
+  method?: string;
+  status?: string;
+  selfPaid?: boolean;
+  reference?: string;
+  notes?: string;
+  monthKey?: string;
+  allocations?: { monthKey: string; amount: number }[];
+}
+
+export interface CustomerLedger {
+  customer: DashboardCustomer;
+  months: CustomerMonth[];
+  currentMonth: CustomerMonth;
+  previousDue: number;
+  summary: {
+    totalBilled: number;
+    totalPaid: number;
+    outstanding: number;
+    monthsTracked: number;
+    currentMonthBilled: number;
+    currentMonthPaid: number;
+    currentMonthDue: number;
+    previousDue: number;
+  };
+  deliveries: CustomerDeliveryRow[];
+  payments: CustomerPaymentRow[];
 }
 
 export interface DashboardFarmer {
@@ -36,6 +96,65 @@ export interface DashboardFarmer {
   status?: string;
   avatar?: AvatarField;
   farmerCode?: string;
+  /** Dues split by month — attached by the list endpoint, not stored. */
+  currentEarned?: number;
+  currentQty?: number;
+  currentPaid?: number;
+  currentDue?: number;
+  previousDue?: number;
+  totalDue?: number;
+}
+
+/** What the payment dialog needs from a khata month, farmer or customer. */
+export interface LedgerMonth {
+  monthKey: string;
+  label: string;
+  due: number;
+}
+
+/** One month of a farmer's khata: milk earned against money handed over. */
+export interface FarmerMonth {
+  monthKey: string;
+  label: string;
+  quantity: number;
+  earned: number;
+  paid: number;
+  due: number;
+  entries: number;
+  status: "paid" | "partial" | "unpaid";
+}
+
+export interface FarmerPaymentRow {
+  _id: string;
+  farmer?: DashboardFarmer | string;
+  amount: number;
+  paidAt: string;
+  method?: string;
+  reference?: string;
+  notes?: string;
+  allocations?: { monthKey: string; amount: number }[];
+}
+
+export interface FarmerLedger {
+  farmer: DashboardFarmer;
+  collections: MilkCollectionRow[];
+  payments: FarmerPaymentRow[];
+  months: FarmerMonth[];
+  currentMonth: FarmerMonth;
+  previousMonth: FarmerMonth;
+  previousDue: number;
+  summary: {
+    totalQty: number;
+    totalAmount: number;
+    avgFat: number;
+    paidAmount: number;
+    pendingAmount: number;
+    currentMonthEarned: number;
+    currentMonthPaid: number;
+    currentMonthDue: number;
+    previousDue: number;
+    monthsTracked: number;
+  };
 }
 
 export interface DashboardEmployee {

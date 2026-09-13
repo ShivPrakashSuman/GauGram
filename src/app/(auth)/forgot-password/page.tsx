@@ -38,8 +38,8 @@ export default function ForgotPasswordPage() {
       <div className="auth-card w-full max-w-md rounded-lg p-8">
         <div className="text-center mb-6">
           <Link href="/" className="logo auth-logo">
-            <img src="/assets/images/logo.png" className="dark-logo" alt="GauGram" width={220} />
-            <img src="/assets/images/white-logo.png" className="white-logo" alt="GauGram" width={220} />
+            <img src="/assets/images/logo-sm.webp" className="dark-logo" alt="GauGram" width={220} />
+            <img src="/assets/images/white-logo-sm.webp" className="white-logo" alt="GauGram" width={220} />
           </Link>
           <h5 className="text-2xl font-bold">Forgot Password</h5>
           <p className="text-gray-500 text-sm mt-1">

@@ -68,28 +68,68 @@ export async function DELETE(request: Request, ctx: { params: Promise<{ id: stri
     );
 
     const purge = new URL(request.url).searchParams.get('purge') === 'true';
-    const paymentFilter = {
-      customer: id,
-      archivedAt: null,
-      $or: [{ monthKey }, { monthKey: null, paidAt: { $gte: range.start, $lt: range.end } }],
-    };
+    const now = new Date();
+
+    /**
+     * A payment leaves with the month only if the whole of it settled that
+     * month. One that also covers another month keeps its remaining share and
+     * loses only the slice belonging here — archiving it whole would carry off
+     * money the later months still need, and leaving it whole would let that
+     * slice go on cancelling a debt that no longer exists.
+     */
+    const live = await CustomerPayment.find({ customer: id, archivedAt: null }).lean();
+    const wholeIds: mongoose.Types.ObjectId[] = [];
+    let splitCount = 0;
+
+    for (const payment of live as any[]) {
+      const allocations: { monthKey: string; amount: number }[] = payment.allocations ?? [];
+      const belongsWholly = allocations.length
+        ? allocations.every((a) => a.monthKey === monthKey)
+        : payment.monthKey === monthKey ||
+          (!payment.monthKey &&
+            payment.paidAt >= range.start &&
+            payment.paidAt < range.end);
+
+      if (belongsWholly) {
+        wholeIds.push(payment._id);
+        continue;
+      }
+
+      const share = allocations
+        .filter((a) => a.monthKey === monthKey)
+        .reduce((s, a) => s + a.amount, 0);
+      if (share <= 0) continue;
+
+      splitCount++;
+      await CustomerPayment.updateOne(
+        { _id: payment._id },
+        {
+          $set: {
+            amount: Math.round((payment.amount - share) * 100) / 100,
+            allocations: allocations.filter((a) => a.monthKey !== monthKey),
+            notes: `${payment.notes ? `${payment.notes} — ` : ''}₹${share} archived with ${month.label}`,
+          },
+        }
+      );
+    }
 
     let entries: number;
     let payments: number;
 
     if (purge) {
       entries = (await CustomerDelivery.deleteMany({ customer: id, monthKey })).deletedCount ?? 0;
-      payments = (await CustomerPayment.deleteMany(paymentFilter)).deletedCount ?? 0;
+      payments = (await CustomerPayment.deleteMany({ _id: { $in: wholeIds } })).deletedCount ?? 0;
     } else {
-      const now = new Date();
       entries =
         (await CustomerDelivery.updateMany({ customer: id, monthKey, archivedAt: null }, { archivedAt: now }))
           .modifiedCount ?? 0;
-      payments = (await CustomerPayment.updateMany(paymentFilter, { archivedAt: now })).modifiedCount ?? 0;
+      payments =
+        (await CustomerPayment.updateMany({ _id: { $in: wholeIds } }, { archivedAt: now }))
+          .modifiedCount ?? 0;
     }
 
     return ok(
-      { monthKey, entries, payments, purged: purge, billed: month.billed, paid: month.paid },
+      { monthKey, entries, payments, splitPayments: splitCount, purged: purge, billed: month.billed, paid: month.paid },
       `${month.label} cleared — ${entries} entries and ${payments} payments ${purge ? 'deleted' : 'archived'}`
     );
   } catch (error: any) {

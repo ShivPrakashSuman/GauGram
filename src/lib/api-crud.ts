@@ -14,6 +14,22 @@ export function fail(message: string, status = 500) {
   return NextResponse.json({ status: false, message }, { status });
 }
 
+// Raw schema paths make a poor error message — "That farmerCode is already in
+// use" was shown for a code the admin never typed, which reads like a bug in
+// their input rather than one in ours.
+const FIELD_LABELS: Record<string, string> = {
+  farmerCode: 'farmer code',
+  employeeCode: 'employee code',
+  phone: 'phone number',
+  email: 'email address',
+};
+
+/** A duplicate key is a user-fixable input problem, not a server fault. */
+export function duplicateFail(error: { keyPattern?: Record<string, unknown> }) {
+  const field = Object.keys(error.keyPattern ?? {})[0] ?? 'value';
+  return fail(`That ${FIELD_LABELS[field] ?? field} is already in use`, 409);
+}
+
 /* ------------------------------------------------------------------ auth */
 
 export interface SessionUser {
@@ -56,6 +72,11 @@ export interface ListOptions {
   baseFilter?: Record<string, unknown>;
   /** Mongoose populate specs applied to the list query. */
   populate?: { path: string; select?: string }[];
+  /**
+   * Date field that `?from` / `?to` narrow. Without it a screen showing "this
+   * month's total" above an all-time list has no way to make the two agree.
+   */
+  dateField?: string;
   defaultSort?: string;
   maxLimit?: number;
 }
@@ -79,6 +100,24 @@ export function buildListQuery(request: Request, options: ListOptions = {}) {
     if (value === null || value === '') continue;
     if (value === 'true' || value === 'false') filter[field] = value === 'true';
     else filter[field] = value;
+  }
+
+  if (options.dateField) {
+    const from = searchParams.get('from');
+    const to = searchParams.get('to');
+    const range: Record<string, Date> = {};
+    if (from) {
+      const start = new Date(from);
+      start.setHours(0, 0, 0, 0);
+      if (!Number.isNaN(start.getTime())) range.$gte = start;
+    }
+    if (to) {
+      // `to` is inclusive in the date pickers, so run to the end of that day.
+      const end = new Date(to);
+      end.setHours(23, 59, 59, 999);
+      if (!Number.isNaN(end.getTime())) range.$lte = end;
+    }
+    if (Object.keys(range).length) filter[options.dateField] = range;
   }
 
   return { page, limit, sortBy, sortOrder, sort: { [sortBy]: sortOrder } as Record<string, 1 | -1>, filter, searchParams };
@@ -148,11 +187,7 @@ export function createHandler(
       const doc = await model.create(body);
       return NextResponse.json({ status: true, message: 'Created', data: doc }, { status: 201 });
     } catch (error: any) {
-      // A duplicate key is a user-fixable input problem, not a server fault.
-      if (error?.code === 11000) {
-        const field = Object.keys(error.keyPattern ?? {})[0] ?? 'value';
-        return fail(`That ${field} is already in use`, 409);
-      }
+      if (error?.code === 11000) return duplicateFail(error);
       return fail(error.message, 400);
     }
   };
@@ -200,10 +235,7 @@ export function updateHandler(model: AnyModel, roles = ADMIN_ROLES) {
       const doc = await model.findByIdAndUpdate(id, body, { new: true, runValidators: true });
       return doc ? ok(doc, 'Updated') : fail('Not found', 404);
     } catch (error: any) {
-      if (error?.code === 11000) {
-        const field = Object.keys(error.keyPattern ?? {})[0] ?? 'value';
-        return fail(`That ${field} is already in use`, 409);
-      }
+      if (error?.code === 11000) return duplicateFail(error);
       return fail(error.message, 400);
     }
   };

@@ -23,6 +23,8 @@ const lineSchema = new Schema(
 const customerDeliverySchema = new Schema(
   {
     customer: { type: Schema.Types.ObjectId, ref: 'Customer', required: true, index: true },
+    /** Set when the entry came from a counter sale, so the two can be traced. */
+    order: { type: Schema.Types.ObjectId, ref: 'Order' },
     deliveryDate: { type: Date, default: Date.now, index: true },
     items: { type: [lineSchema], default: [] },
     totalAmount: { type: Number, required: true, min: 0 },

@@ -91,6 +91,154 @@
   padding: 0.6rem;
 }
 
+/* ── Revenue Trends chart ──────────────────────────────────────────────────
+ * Each theme gets its own validated series step rather than one hex reused at
+ * different opacities. `#ff5917` measures 2.64:1 on the light card — under the
+ * 3:1 floor a mark needs — and sits at OKLCH L 0.681 on the dark one, above the
+ * 0.67 ceiling of the dark lightness band. So: a darker step for light, a
+ * slightly darker-than-brand step for dark. Both pass lightness, chroma and
+ * contrast against their own surface.
+ *
+ * `--rev-surface` is the flat colour behind the plot; the marker ring uses it to
+ * separate the active dot from the fill it sits on.
+ */
+.revenue-chart {
+  --rev-series: #ee6428;
+  --rev-surface: #151515;
+  --rev-grid: rgba(255, 255, 255, 0.07);
+  --rev-axis: #9ca3af;
+  --rev-tooltip-bg: #1b1b1b;
+}
+
+html[data-dashboard-theme="light"] .revenue-chart {
+  --rev-series: #e0501a;
+  --rev-surface: #eeebe4;
+  --rev-grid: rgba(0, 0, 0, 0.08);
+  --rev-axis: #6b7280;
+  --rev-tooltip-bg: #ffffff;
+}
+
+.revenue-chart__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.revenue-chart__title {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--dash-muted);
+  margin: 0;
+}
+
+/* The headline figure, in text ink — a number never wears the series colour. */
+.revenue-chart__total {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--dash-text);
+  margin: 0.15rem 0 0;
+}
+
+.revenue-chart__sub {
+  font-size: 0.75rem;
+  color: var(--dash-muted);
+  margin: 0.15rem 0 0;
+}
+
+/* Direction is carried by the arrow glyph as well as the colour, so the cue
+   survives for a reader who cannot separate the two hues. */
+.revenue-chart__delta.is-up {
+  color: #1baf7a;
+}
+
+.revenue-chart__delta.is-down {
+  color: #e34948;
+}
+
+.revenue-chart__toggle {
+  flex: none;
+  font-size: 0.6875rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--dash-border);
+  background: transparent;
+  color: var(--dash-muted);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.revenue-chart__toggle:hover,
+.revenue-chart__toggle:focus-visible {
+  color: var(--dash-text);
+  border-color: var(--rev-series);
+}
+
+.revenue-chart__tooltip {
+  background: var(--rev-tooltip-bg);
+  border: 1px solid var(--dash-border);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.revenue-chart__tooltip-month {
+  font-size: 0.6875rem;
+  color: var(--dash-muted);
+  margin: 0;
+}
+
+.revenue-chart__tooltip-value {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--dash-text);
+  margin: 0.1rem 0 0;
+}
+
+.revenue-chart__tooltip-meta {
+  font-size: 0.6875rem;
+  color: var(--dash-muted);
+  margin: 0.1rem 0 0;
+}
+
+.revenue-chart__table-wrap {
+  overflow: auto;
+}
+
+.revenue-chart__table {
+  width: 100%;
+  font-size: 0.75rem;
+  border-collapse: collapse;
+}
+
+.revenue-chart__table th,
+.revenue-chart__table td {
+  padding: 0.4rem 0.5rem;
+  text-align: right;
+  border-bottom: 1px solid var(--dash-border);
+  white-space: nowrap;
+}
+
+.revenue-chart__table thead th {
+  color: var(--dash-muted);
+  font-weight: 500;
+  position: sticky;
+  top: 0;
+  background: var(--dash-surface);
+}
+
+.revenue-chart__table th:first-child,
+.revenue-chart__table tbody th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--dash-text);
+}
+
+.revenue-chart__table td {
+  color: var(--dash-text);
+}
+
 .dash-stat-value {
   font-size: 1.75rem;
   font-weight: 700;

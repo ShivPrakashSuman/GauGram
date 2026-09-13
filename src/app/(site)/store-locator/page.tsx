@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { getStoreLocations } from "@/lib/services/cms";
 import type { StoreLocation } from "@/lib/services/cms";
+import { getPublicSettings } from "@/lib/services/public-settings";
+import { storeInfoFromSettings } from "@/lib/store-info";
 
 
 // Reads live CMS/catalogue data from the API at request time, so it must not be prerendered at build.
@@ -9,27 +11,31 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Store Locator" };
 
-const DEFAULT_STORE: StoreLocation = {
-  _id: "default",
-  name: "GauGram Dairy & Bakery",
-  address: "New Kaithoon, Kota - Rajasthan 325001",
-  phone: "+91-9057760469",
-  openingHours: "Mon–Sat 10am–7pm, Sun 8am–1pm",
-};
-
 export default async function StoreLocatorPage() {
-  let stores: StoreLocation[] = [];
-  try {
-    const data = await getStoreLocations();
-    stores = Array.isArray(data) ? data : [];
-  } catch {
-    stores = [];
-  }
+  const [settings, branchData] = await Promise.all([
+    getPublicSettings().catch(() => ({})),
+    getStoreLocations().catch(() => []),
+  ]);
 
-  const list = stores.length ? stores : [DEFAULT_STORE];
+  // The main store comes from Dashboard → Settings — the same values the
+  // Contact page shows. StoreLocation records are additional branches only;
+  // holding the main store in both places is what let the two pages disagree.
+  const info = storeInfoFromSettings(settings);
+  const primary: StoreLocation = {
+    _id: "primary",
+    name: info.name,
+    address: info.address,
+    phone: info.phone,
+    openingHours: info.hours,
+    latitude: info.latitude,
+    longitude: info.longitude,
+  };
 
-  // Centre the map on the primary store's real coordinates rather than a fixed
-  // town name, so adding or moving a branch moves the map with it.
+  const branches = Array.isArray(branchData) ? branchData : [];
+  const list: StoreLocation[] = [primary, ...branches];
+
+  // Centre the map on the main store, falling back to the first branch that has
+  // coordinates, then to a text search of the address.
   const pin = list.find((s) => s.latitude != null && s.longitude != null);
   const mapQuery = pin
     ? `${pin.latitude},${pin.longitude}`
@@ -59,7 +65,7 @@ export default async function StoreLocatorPage() {
                       {store.openingHours && (
                         <p className="text-primary mb-0">{store.openingHours}</p>
                       )}
-                      {store.latitude && store.longitude && (
+                      {store.latitude != null && store.longitude != null && (
                         <a
                           href={`https://www.google.com/maps?q=${store.latitude},${store.longitude}`}
                           target="_blank"

@@ -40,6 +40,10 @@ export async function GET(request: Request) {
         billed: b?.billed ?? 0,
         paid: b?.paid ?? 0,
         outstanding: b?.outstanding ?? 0,
+        // Split the same way the khata screen reads it: what was carried in,
+        // and what this month has run up so far.
+        currentDue: b?.currentDue ?? 0,
+        previousDue: b?.previousDue ?? 0,
         entries: b?.entries ?? 0,
         lastDeliveryAt: b?.lastDeliveryAt ?? null,
         lastPaidAt: b?.lastPaidAt ?? null,
@@ -54,11 +58,16 @@ export async function GET(request: Request) {
         acc.billed += r.billed;
         acc.paid += r.paid;
         acc.outstanding += r.outstanding;
+        acc.currentDue += r.currentDue;
+        acc.previousDue += r.previousDue;
         if (r.outstanding > 0) acc.customersWithDue += 1;
         return acc;
       },
-      { billed: 0, paid: 0, outstanding: 0, customersWithDue: 0 }
+      { billed: 0, paid: 0, outstanding: 0, currentDue: 0, previousDue: 0, customersWithDue: 0 }
     );
+    for (const key of ['billed', 'paid', 'outstanding', 'currentDue', 'previousDue'] as const) {
+      totals[key] = Math.round(totals[key] * 100) / 100;
+    }
 
     return ok({ customers: rows, totals }, 'Fetched');
   } catch (error: any) {

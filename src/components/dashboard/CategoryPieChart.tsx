@@ -8,9 +8,11 @@ const HEIGHT = 260;
 
 interface CategoryPieChartProps {
   data: { name: string; value: number }[];
+  /** What the slices are — the same chart serves sales and expenses. */
+  title?: string;
 }
 
-export function CategoryPieChart({ data }: CategoryPieChartProps) {
+export function CategoryPieChart({ data, title = "Sales by Category" }: CategoryPieChartProps) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export function CategoryPieChart({ data }: CategoryPieChartProps) {
 
   return (
     <div className="dash-card w-full min-w-0 overflow-hidden">
-      <h3 className="text-sm font-medium text-gray-400 mb-4">Sales by Category</h3>
+      <h3 className="text-sm font-medium text-gray-400 mb-4">{title}</h3>
       <div className="w-full min-w-0" style={{ height: HEIGHT }}>
         {ready && chartData.length > 0 ? (
           <ResponsiveContainer width="100%" height={HEIGHT}>

@@ -74,7 +74,7 @@ export async function channelStatus() {
   };
 }
 
-async function sendEmail(to: string, subject: string, text: string): Promise<DeliveryResult> {
+export async function sendEmail(to: string, subject: string, text: string): Promise<DeliveryResult> {
   const { smtp, businessName } = await config();
   if (!smtp.host || !smtp.user) {
     return { channel: 'email', sent: false, error: 'SMTP is not configured' };

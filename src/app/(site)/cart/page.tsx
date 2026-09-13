@@ -4,17 +4,27 @@ import { SafeImage } from "@/components/ui/SafeImage";
 import Link from "next/link";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { useCartStore } from "@/stores/cart-store";
+import { useMounted } from "@/hooks/useMounted";
 import { formatPrice } from "@/lib/utils";
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem, total } = useCartStore();
+  // The cart is `persist` with `skipHydration`, so the server always renders it
+  // empty and `providers.tsx` fills it in from localStorage after mount. Reading
+  // `items` straight into markup makes the first client render disagree with the
+  // server's HTML — the same hydration mismatch the wishlist page guards against.
+  const mounted = useMounted();
 
   return (
     <>
       <Breadcrumb title="Cart" />
       <section className="bd-py-default">
         <div className="container">
-          {items.length === 0 ? (
+          {!mounted ? (
+            <div className="text-center py-5">
+              <p>Loading your cart…</p>
+            </div>
+          ) : items.length === 0 ? (
             <div className="text-center py-5">
               <p>Your cart is empty.</p>
               <Link href="/shop" className="btn btn-primary mt-3">Shop Now</Link>

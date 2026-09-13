@@ -1,6 +1,7 @@
 import { connectDB } from '@/lib/db';
 import { Customer, Employee, Farmer } from '@/lib/models';
 import { ok, fail, requireUser } from '@/lib/api-crud';
+import { realEmail } from '@/lib/create-login';
 import { ADMIN_ROLES, MANAGER_ROLES } from '@/lib/constants';
 
 /**
@@ -34,7 +35,9 @@ export async function GET(request: Request) {
 
     return ok(
       {
-        user: { id: user!.id, name: user!.name, email: user!.email, role },
+        // A phone-registered account has no real address, only the handle
+        // sign-in is keyed on; clients show "no email" rather than that.
+        user: { id: user!.id, name: user!.name, email: realEmail(user!.email), role },
         section,
         profile,
         // Stated explicitly so a client never has to hardcode the role rules.

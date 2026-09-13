@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
-import { Farmer, MilkCollection } from '@/lib/models';
+import { MilkCollection } from '@/lib/models';
 import { buildListQuery, paginationOf, ok, fail, requireUser } from '@/lib/api-crud';
-import { monthRange, monthKeyOf } from '@/lib/milk-ledger';
+import { monthRange, monthKeyOf, recomputeFarmerTotals } from '@/lib/milk-ledger';
+import { priceCollection } from '@/lib/milk-pricing';
 import { MANAGER_ROLES } from '@/lib/constants';
 
 export async function GET(request: Request) {
@@ -48,31 +49,32 @@ export async function POST(request: Request) {
     await connectDB();
 
     const body = await request.json();
-    const quantity = Number(body.quantity) || 0;
-    const ratePerLiter = Number(body.ratePerLiter) || 0;
-    const snfBonus = Number(body.snfBonus) || 0;
+    // Price is frozen at entry so a later rate change never rewrites history —
+    // and it is computed here, from the same helper the form previews with, so
+    // the saved amount can never disagree with the amount that was shown.
+    const priced = priceCollection(body);
+    if (priced.quantity <= 0) return fail('Enter a quantity above zero', 400);
+    if (priced.ratePerLiter <= 0) {
+      return fail(
+        priced.pricingType === 'fixed'
+          ? 'Enter the fixed price per litre'
+          : 'Enter the rate per FAT point',
+        400
+      );
+    }
 
-    // Price is frozen at entry so a later rate change never rewrites history.
-    const totalAmount = Number(body.totalAmount) || quantity * ratePerLiter + snfBonus;
     const collectionDate = body.collectionDate ? new Date(body.collectionDate) : new Date();
 
     const entry = await MilkCollection.create({
       ...body,
-      quantity,
-      ratePerLiter,
-      snfBonus,
-      totalAmount,
+      ...priced,
       collectionDate,
       collectionNumber: body.collectionNumber || `MC-${Date.now()}`,
       paymentMonth: monthKeyOf(collectionDate.getMonth() + 1, collectionDate.getFullYear()),
       createdBy: user!.id,
     });
 
-    // Farmers carry denormalised running totals that the dashboard reads directly.
-    await Farmer.updateOne(
-      { _id: entry.farmer },
-      { $inc: { totalMilkCollected: quantity, balance: totalAmount } }
-    );
+    await recomputeFarmerTotals(entry.farmer);
 
     return NextResponse.json({ status: true, message: 'Collection recorded', data: entry }, { status: 201 });
   } catch (error: any) {

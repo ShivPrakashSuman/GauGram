@@ -1,6 +1,6 @@
 "use client";
 
-import { SafeImage } from "@/components/ui/SafeImage";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { TemplateCarousel } from "@/components/ui/TemplateCarousel";
 import type { PublicFarmer } from "@/lib/services/cms";
 import { PersonSocialLinks } from "@/components/layout/PersonSocialLinks";
@@ -31,12 +31,11 @@ export function FarmersSection({ farmers }: FarmersSectionProps) {
             }}
           >
             {farmers.map((farmer, i) => {
-              const image =
-                farmer.avatar?.url ?? "/assets/images/teams/team-1.png";
+              const image = farmer.avatar?.url;
               return (
                 <div key={farmer._id} className={`team-items box-hover ${i === 1 ? "active" : ""}`}>
                   <div className="bd-team-img">
-                    <SafeImage src={image} alt={farmer.name} width={280} height={320} />
+                    <PersonAvatar src={image} name={farmer.name} width={280} height={320} />
                   </div>
                   <div className="bd-team-content">
                     <h3 className="team-title">{farmer.name}</h3>

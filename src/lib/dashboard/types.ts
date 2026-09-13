@@ -18,6 +18,8 @@ export interface DashboardProduct {
   unit?: string;
   hsnCode?: string;
   lowStockAlert?: number;
+  barcode?: string;
+  categoryName?: string;
 }
 
 export interface DashboardCategory {

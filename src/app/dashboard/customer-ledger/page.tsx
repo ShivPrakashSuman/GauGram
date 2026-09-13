@@ -14,6 +14,8 @@ interface LedgerRow {
   billed: number;
   paid: number;
   outstanding: number;
+  currentDue: number;
+  previousDue: number;
   entries: number;
   lastDeliveryAt?: string | null;
   lastPaidAt?: string | null;
@@ -21,7 +23,14 @@ interface LedgerRow {
 
 interface LedgerResponse {
   customers: LedgerRow[];
-  totals: { billed: number; paid: number; outstanding: number; customersWithDue: number };
+  totals: {
+    billed: number;
+    paid: number;
+    outstanding: number;
+    currentDue: number;
+    previousDue: number;
+    customersWithDue: number;
+  };
 }
 
 export default function CustomerLedgerPage() {
@@ -64,18 +73,25 @@ export default function CustomerLedgerPage() {
           <div className="dash-card">
             <p className="text-gray-400 text-sm mb-1">Outstanding</p>
             <p className="dash-stat-value">{formatPrice(totals?.outstanding ?? 0)}</p>
+            <p className="text-[11px] text-gray-500 mt-1">
+              {totals?.customersWithDue ?? 0} customers owe something
+            </p>
           </div>
           <div className="dash-card">
-            <p className="text-gray-400 text-sm mb-1">Customers with dues</p>
-            <p className="dash-stat-value">{totals?.customersWithDue ?? 0}</p>
+            <p className="text-gray-400 text-sm mb-1">Previous months</p>
+            <p className="dash-stat-value text-amber-400">{formatPrice(totals?.previousDue ?? 0)}</p>
+            <p className="text-[11px] text-gray-500 mt-1">carried in, chase these first</p>
           </div>
           <div className="dash-card">
-            <p className="text-gray-400 text-sm mb-1">Billed (all time)</p>
-            <p className="dash-stat-value">{formatPrice(totals?.billed ?? 0)}</p>
+            <p className="text-gray-400 text-sm mb-1">This month</p>
+            <p className="dash-stat-value">{formatPrice(totals?.currentDue ?? 0)}</p>
           </div>
           <div className="dash-card">
-            <p className="text-gray-400 text-sm mb-1">Received</p>
+            <p className="text-gray-400 text-sm mb-1">Received (all time)</p>
             <p className="dash-stat-value">{formatPrice(totals?.paid ?? 0)}</p>
+            <p className="text-[11px] text-gray-500 mt-1">
+              of {formatPrice(totals?.billed ?? 0)} billed
+            </p>
           </div>
         </div>
 
@@ -110,10 +126,11 @@ export default function CustomerLedgerPage() {
                     <th>Customer</th>
                     <th>Phone</th>
                     <th>Entries</th>
-                    <th>Billed</th>
-                    <th>Paid</th>
+                    <th>Previous dues</th>
+                    <th>This month</th>
                     <th>Outstanding</th>
                     <th>Last entry</th>
+                    <th />
                   </tr>
                 </thead>
                 <tbody>
@@ -126,14 +143,24 @@ export default function CustomerLedgerPage() {
                       </td>
                       <td>{r.phone}</td>
                       <td>{r.entries}</td>
-                      <td>{formatPrice(r.billed)}</td>
-                      <td>{formatPrice(r.paid)}</td>
+                      <td className={r.previousDue > 0 ? "text-amber-400" : "text-gray-500"}>
+                        {formatPrice(r.previousDue)}
+                      </td>
+                      <td>{formatPrice(r.currentDue)}</td>
                       <td>
                         <span className={r.outstanding > 0 ? "dash-badge dash-badge-warning" : "dash-badge dash-badge-success"}>
                           {formatPrice(r.outstanding)}
                         </span>
                       </td>
                       <td>{r.lastDeliveryAt ? formatDate(r.lastDeliveryAt) : "—"}</td>
+                      <td>
+                        <Link
+                          href={`/dashboard/customer-ledger/${r._id}`}
+                          className="dash-btn-ghost text-xs whitespace-nowrap"
+                        >
+                          Open khata
+                        </Link>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

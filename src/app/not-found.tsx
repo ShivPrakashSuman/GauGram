@@ -17,8 +17,8 @@ export default function NotFound() {
       <div className="nf-card">
         {/* Same two-image logo as the header — styles.css swaps them by theme. */}
         <Link href="/" className="logo nf-logo">
-          <img src="/assets/images/logo.png" className="dark-logo" alt="GauGram" width={200} />
-          <img src="/assets/images/white-logo.png" className="white-logo" alt="GauGram" width={200} />
+          <img src="/assets/images/logo-sm.webp" className="dark-logo" alt="GauGram" width={200} />
+          <img src="/assets/images/white-logo-sm.webp" className="white-logo" alt="GauGram" width={200} />
         </Link>
 
         <p className="nf-code" aria-hidden="true">

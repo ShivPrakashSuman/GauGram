@@ -6,6 +6,8 @@ const OPTS = {
   searchFields: ['title', 'reference', 'notes'],
   filterFields: ['category', 'paymentMode'],
   baseFilter: { isDeleted: { $ne: true } },
+  // So the rows on screen cover exactly the period the totals above them do.
+  dateField: 'expenseDate',
   defaultSort: 'expenseDate',
 };
 

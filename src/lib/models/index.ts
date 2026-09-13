@@ -7,6 +7,7 @@ import Category from './Category';
 import Order from './Order';
 import OrderItem from './OrderItem';
 import MilkCollection from './MilkCollection';
+import FarmerPayment from './FarmerPayment';
 import Expense from './Expense';
 import Invoice from './Invoice';
 import Blog from './Blog';
@@ -35,6 +36,7 @@ export {
   Order,
   OrderItem,
   MilkCollection,
+  FarmerPayment,
   Expense,
   Invoice,
   Blog,

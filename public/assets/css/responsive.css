@@ -66,8 +66,12 @@
 		margin-right: 5px;
 	}
 
+   /* The wishlist and cart actions are <button>s, not links, so they have to be
+      listed here too or they stay 30px while the sibling links shrink to 25px. */
    .social-icon .plus-btn>a,
-   .social-icon ul li a {
+   .social-icon .plus-btn>button,
+   .social-icon ul li a,
+   .social-icon ul li button {
       width: 25px;
       height: 25px;
       line-height: 25px;

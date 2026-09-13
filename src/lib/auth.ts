@@ -59,10 +59,23 @@ export const auth = betterAuth({
         type: "string",
         required: false,
         defaultValue: "customer",
+        // Additional fields are client-writable at sign-up unless this is set,
+        // so `POST /api/auth/sign-up/email` with `{"role":"super_admin"}` minted
+        // an owner account for anyone who asked. Every dashboard guard and API
+        // route authorises on this value, so it must only ever be set by the
+        // server. Better-auth's own admin plugin marks its `role` the same way.
+        input: false,
       },
       phone: {
         type: "string",
         required: false,
+        // Also server-only. `/api/auth/resolve-login` maps a phone number back
+        // to the account it belongs to, and sign-up did not check the number was
+        // free — registering someone else's number hijacked their phone sign-in
+        // and blocked an admin from ever creating that farmer. My Profile edits
+        // phone through `/api/auth/profile`, not through better-auth, so nothing
+        // in the app loses the ability to set it.
+        input: false,
       },
       // Legacy rows store the picture as `avatar`, not better-auth's `image`.
       // Declaring it here is what puts it on the session for the header.
@@ -74,6 +87,10 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
+    // Pinned rather than left to the library default, which the sign-up form's
+    // own `minLength` has to agree with — they were 8 and 6, so a 6-character
+    // password passed the form and then failed with "Password too short".
+    minPasswordLength: 8,
     password: {
       // Accounts predate better-auth and carry bcrypt hashes, so both sides of the
       // credential flow speak bcrypt — existing passwords keep working untouched.

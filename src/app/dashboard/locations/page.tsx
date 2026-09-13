@@ -21,12 +21,21 @@ interface StoreRow {
   isActive?: boolean;
 }
 
+// Coordinates start blank, and are kept as strings on purpose.
+//
+// They used to default to 25.18 / 75.86 — a generic Kota point. Because the
+// server only checked that a number was present, every store saved without
+// touching those two boxes went live pinned to that placeholder, looking like
+// real data. Blank forces a deliberate answer.
+//
+// Strings because `Number("")` is 0: with number state, clearing the box
+// silently became a valid-looking 0, and 0/0 is in the Atlantic.
 const EMPTY_FORM = {
   name: "",
   address: "",
   phone: "",
-  lat: 25.18,
-  lng: 75.86,
+  lat: "",
+  lng: "",
   openingHours: "",
   isActive: true,
 };
@@ -60,12 +69,24 @@ export default function LocationsPage() {
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const lat = Number(form.lat);
+    const lng = Number(form.lng);
+    if (!form.lat.trim() || !form.lng.trim() || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+      toast.error("Enter the store's latitude and longitude");
+      return;
+    }
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      toast.error("Coordinates out of range — check they aren't swapped");
+      return;
+    }
+
     const payload = {
       name: form.name,
       address: form.address,
       phone: form.phone,
-      lat: form.lat,
-      lng: form.lng,
+      lat,
+      lng,
       openingHours: form.openingHours,
       isActive: form.isActive,
     };
@@ -112,8 +133,8 @@ export default function LocationsPage() {
                 name: s.name,
                 address: s.address ?? "",
                 phone: s.phone ?? "",
-                lat: s.lat ?? 25.18,
-                lng: s.lng ?? 75.86,
+                lat: s.lat != null ? String(s.lat) : "",
+                lng: s.lng != null ? String(s.lng) : "",
                 openingHours: s.openingHours ?? "",
                 isActive: s.isActive !== false,
               });
@@ -177,23 +198,27 @@ export default function LocationsPage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="dash-label">Latitude</label>
+                <label className="dash-label">Latitude *</label>
                 <input
                   type="number"
                   step="any"
                   className="dash-input"
+                  placeholder="e.g. 25.1043"
                   value={form.lat}
-                  onChange={(e) => setForm({ ...form, lat: Number(e.target.value) })}
+                  onChange={(e) => setForm({ ...form, lat: e.target.value })}
+                  required
                 />
               </div>
               <div>
-                <label className="dash-label">Longitude</label>
+                <label className="dash-label">Longitude *</label>
                 <input
                   type="number"
                   step="any"
                   className="dash-input"
+                  placeholder="e.g. 75.8473"
                   value={form.lng}
-                  onChange={(e) => setForm({ ...form, lng: Number(e.target.value) })}
+                  onChange={(e) => setForm({ ...form, lng: e.target.value })}
+                  required
                 />
               </div>
             </div>
@@ -201,18 +226,36 @@ export default function LocationsPage() {
               type="button"
               className="dash-btn-ghost text-sm w-full"
               onClick={() => {
-                navigator.geolocation?.getCurrentPosition((pos) => {
-                  setForm((f) => ({
-                    ...f,
-                    lat: pos.coords.latitude,
-                    lng: pos.coords.longitude,
-                  }));
-                });
+                if (!navigator.geolocation) {
+                  toast.error("This browser can't share a location");
+                  return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                  (pos) => {
+                    setForm((f) => ({
+                      ...f,
+                      lat: String(pos.coords.latitude),
+                      lng: String(pos.coords.longitude),
+                    }));
+                    toast.success("Filled in from your current position");
+                  },
+                  // Without this the button did nothing at all when permission
+                  // was denied, which reads as a broken button.
+                  (err) =>
+                    toast.error(
+                      err.code === err.PERMISSION_DENIED
+                        ? "Location permission denied — enter the coordinates manually"
+                        : "Could not read your location"
+                    )
+                );
               }}
             >
               Use current location
             </button>
-            {form.lat && form.lng && (
+            {Number.isFinite(Number(form.lat)) &&
+              Number.isFinite(Number(form.lng)) &&
+              form.lat.trim() !== "" &&
+              form.lng.trim() !== "" && (
               <div className="rounded-lg overflow-hidden border border-white/10 aspect-video max-h-[180px]">
                 <iframe
                   title="Map preview"

@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { connectDB } from '@/lib/db';
 import { Notification } from '@/lib/models';
+import { ADMIN_ROLES } from '@/lib/constants';
 import { ok, fail, requireUser } from '@/lib/api-crud';
 
 // Replies are appended to the notification's free-form `data.replies` array —
@@ -17,8 +18,15 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     const { message } = await request.json();
     if (!message?.trim()) return fail('Reply cannot be empty', 400);
 
-    const doc = await Notification.findByIdAndUpdate(
-      id,
+    // Same rule as marking one read: staff reach any notification, everyone
+    // else only their own. Without the filter any signed-in person could post
+    // into a stranger's thread by id — and the reply response hands back the
+    // whole notification, so it read their data too.
+    const filter: Record<string, unknown> = { _id: id };
+    if (!ADMIN_ROLES.includes(user!.role as never)) filter.recipient = user!.id;
+
+    const doc = await Notification.findOneAndUpdate(
+      filter,
       {
         $push: {
           'data.replies': {

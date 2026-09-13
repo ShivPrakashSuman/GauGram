@@ -17,8 +17,8 @@ export async function GET(request: Request, ctx: { params: Promise<{ id: string 
     const farmer = await Farmer.findById(id).lean();
     if (!farmer) return fail('Farmer not found', 404);
 
-    const { collections, summary } = await farmerLedger(id);
-    return ok({ farmer: { name: (farmer as any).name, balance: (farmer as any).balance }, collections, summary }, 'Fetched');
+    const ledger = await farmerLedger(id);
+    return ok({ farmer, ...ledger }, 'Fetched');
   } catch (error: any) {
     return fail(error.message);
   }

@@ -1,5 +1,8 @@
-// Mirror of backend src/utils/milkPricing.util.js so the on-screen preview matches
-// exactly what the server persists. Keep this tier table and formula in sync.
+// The one place milk is priced. The entry form previews with it and the API
+// saves with it, so what the admin sees before saving is what gets stored —
+// they used to disagree: the preview charged qty × fat × rate while the route
+// saved qty × rate, and a fixed-price entry saved ₹0 because the route only
+// ever looked at `ratePerLiter` and the form sends `fixedPricePerLiter`.
 const FAT_RATE_TIERS = [
   { minFat: 0, maxFat: 3.5, baseRate: 2 },
   { minFat: 3.5, maxFat: 4.5, baseRate: 2.5 },
@@ -14,6 +17,49 @@ export function getDefaultPerFatRate(fatPercentage: number): number {
     FAT_RATE_TIERS.find((t) => fat >= t.minFat && fat < t.maxFat) ||
     FAT_RATE_TIERS[FAT_RATE_TIERS.length - 1];
   return tier.baseRate;
+}
+
+export interface MilkEntryInput {
+  pricingType?: "fat_snf" | "fixed" | string;
+  quantity?: number | string;
+  fatPercentage?: number | string;
+  snf?: number | string;
+  ratePerLiter?: number | string;
+  fixedPricePerLiter?: number | string;
+}
+
+/**
+ * Turns whatever the entry form posted into the fields a collection stores.
+ *
+ * A fixed-price entry carries no FAT or SNF — those columns simply do not apply
+ * to it — and its `ratePerLiter` is the price per litre. A FAT/SNF entry's
+ * `ratePerLiter` is the rate per FAT point, which is why the two types can never
+ * share one amount formula.
+ */
+export function priceCollection(input: MilkEntryInput) {
+  const pricingType = input.pricingType === "fixed" ? "fixed" : "fat_snf";
+  const quantity = Number(input.quantity) || 0;
+  const fatPercentage = pricingType === "fixed" ? 0 : Number(input.fatPercentage) || 0;
+  const snf = pricingType === "fixed" ? undefined : Number(input.snf) || undefined;
+
+  const priced = calculateMilkPreview({
+    pricingType,
+    quantity,
+    fatPercentage,
+    snf,
+    ratePerLiter: Number(input.ratePerLiter) || undefined,
+    fixedPricePerLiter: Number(input.fixedPricePerLiter) || undefined,
+  });
+
+  return {
+    pricingType,
+    quantity,
+    fatPercentage,
+    snf,
+    ratePerLiter: priced.ratePerLiter,
+    snfBonus: priced.snfBonus,
+    totalAmount: priced.totalAmount,
+  };
 }
 
 export function calculateMilkPreview(params: {

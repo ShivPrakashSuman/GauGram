@@ -48,8 +48,8 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
       >
         <div className="p-3 border-b border-black/10 flex justify-between items-center">
           <Link href="/" className="logo">
-            <img src="/assets/images/logo.png" className="dark-logo" alt="GauGram" width={150} />
-            <img src="/assets/images/white-logo.png" className="white-logo" alt="GauGram" width={150} />
+            <img src="/assets/images/logo-sm.webp" className="dark-logo" alt="GauGram" width={150} />
+            <img src="/assets/images/white-logo-sm.webp" className="white-logo" alt="GauGram" width={150} />
           </Link>
           <button type="button" className="btn btn-primary header-icon-btn" onClick={onClose} aria-label="Close menu">
             <i className="fa fa-times" />

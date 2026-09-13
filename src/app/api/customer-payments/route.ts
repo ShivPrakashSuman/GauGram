@@ -6,6 +6,7 @@ import { MANAGER_ROLES } from '@/lib/constants';
 import {
   buildListQuery, paginationOf, ok, fail, requireUser,
 } from '@/lib/api-crud';
+import { allocateCustomerPayment } from '@/lib/customer-ledger';
 
 // The admin's payment history — every rupee received, newest first.
 export async function GET(request: Request) {
@@ -42,7 +43,13 @@ export async function GET(request: Request) {
   }
 }
 
-/** An admin recording money handed over at the counter — confirmed on the spot. */
+/**
+ * An admin recording money handed over at the counter — confirmed on the spot.
+ *
+ * `applyTo` decides which months it settles: 'oldest' (the default) clears the
+ * oldest unpaid month first, 'current' forces it onto this month, and a
+ * '2026-08' style key targets one month exactly.
+ */
 export async function POST(request: Request) {
   try {
     const { user, res } = await requireUser(request, MANAGER_ROLES);
@@ -56,14 +63,22 @@ export async function POST(request: Request) {
     const amount = Number(body.amount);
     if (!Number.isFinite(amount) || amount <= 0) return fail('Enter an amount greater than 0', 400);
 
+    const applyTo = body.applyTo || body.monthKey || 'oldest';
+    if (applyTo !== 'oldest' && applyTo !== 'current' && !/^\d{4}-\d{2}$/.test(applyTo)) {
+      return fail('applyTo must be "oldest", "current", or a month like 2026-08', 400);
+    }
+
     const customer = await Customer.findById(body.customer).select('_id').lean();
     if (!customer) return fail('Customer not found', 404);
+
+    const allocations = await allocateCustomerPayment(body.customer, amount, applyTo);
 
     const payment = await CustomerPayment.create({
       customer: body.customer,
       amount,
       paidAt: body.paidAt ? new Date(body.paidAt) : new Date(),
       monthKey: body.monthKey || undefined,
+      allocations,
       method: body.method || 'cash',
       reference: body.reference,
       notes: body.notes,

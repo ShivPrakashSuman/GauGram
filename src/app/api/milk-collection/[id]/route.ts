@@ -1,7 +1,9 @@
 import mongoose from 'mongoose';
 import { connectDB } from '@/lib/db';
-import { Farmer, MilkCollection } from '@/lib/models';
+import { MilkCollection } from '@/lib/models';
 import { ok, fail, requireUser } from '@/lib/api-crud';
+import { recomputeFarmerTotals, monthKeyOf } from '@/lib/milk-ledger';
+import { priceCollection } from '@/lib/milk-pricing';
 import { MANAGER_ROLES } from '@/lib/constants';
 
 export async function GET(request: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -31,28 +33,40 @@ async function update(request: Request, ctx: { params: Promise<{ id: string }> }
     if (!before) return fail('Not found', 404);
 
     const body = await request.json();
-    const quantity = Number(body.quantity) || 0;
-    const ratePerLiter = Number(body.ratePerLiter) || 0;
-    const snfBonus = Number(body.snfBonus) || 0;
-    const totalAmount = Number(body.totalAmount) || quantity * ratePerLiter + snfBonus;
+    const priced = priceCollection(body);
+    if (priced.quantity <= 0) return fail('Enter a quantity above zero', 400);
+    if (priced.ratePerLiter <= 0) {
+      return fail(
+        priced.pricingType === 'fixed'
+          ? 'Enter the fixed price per litre'
+          : 'Enter the rate per FAT point',
+        400
+      );
+    }
+
+    const collectionDate = body.collectionDate ? new Date(body.collectionDate) : undefined;
 
     const doc = await MilkCollection.findByIdAndUpdate(
       id,
-      { ...body, quantity, ratePerLiter, snfBonus, totalAmount },
+      {
+        ...body,
+        ...priced,
+        ...(collectionDate
+          ? {
+              collectionDate,
+              paymentMonth: monthKeyOf(collectionDate.getMonth() + 1, collectionDate.getFullYear()),
+            }
+          : {}),
+      },
       { new: true, runValidators: true }
     );
 
-    // Move the farmer's running totals by the delta, not the new value.
-    const prev: any = before;
-    await Farmer.updateOne(
-      { _id: doc!.farmer },
-      {
-        $inc: {
-          totalMilkCollected: quantity - (Number(prev.quantity) || 0),
-          balance: totalAmount - (Number(prev.totalAmount) || 0),
-        },
-      }
-    );
+    // Both farmers are recomputed when an entry is moved between them, so
+    // neither is left carrying the other's milk.
+    await recomputeFarmerTotals(doc!.farmer);
+    if (String((before as any).farmer) !== String(doc!.farmer)) {
+      await recomputeFarmerTotals((before as any).farmer);
+    }
 
     return ok(doc, 'Updated');
   } catch (error: any) {
@@ -75,10 +89,7 @@ export async function DELETE(request: Request, ctx: { params: Promise<{ id: stri
     const doc = await MilkCollection.findByIdAndDelete(id);
     if (!doc) return fail('Not found', 404);
 
-    await Farmer.updateOne(
-      { _id: doc.farmer },
-      { $inc: { totalMilkCollected: -(Number(doc.quantity) || 0), balance: -(Number(doc.totalAmount) || 0) } }
-    );
+    await recomputeFarmerTotals(doc.farmer);
 
     return ok({ _id: id }, 'Deleted');
   } catch (error: any) {

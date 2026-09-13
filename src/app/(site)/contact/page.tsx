@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { submitContactForm } from "@/lib/services/public-settings";
 import { usePublicSettings } from "@/contexts/public-settings-context";
+import { storeInfoFromSettings, FALLBACK_COORDS } from "@/lib/store-info";
 
 
 // Reads live CMS/catalogue data from the API at request time, so it must not be prerendered at build.
@@ -16,12 +17,14 @@ export default function ContactPage() {
   const { settings } = usePublicSettings();
   const [loading, setLoading] = useState(false);
 
-  const address = String(settings.company_address ?? "Kaithoon, Kota, Rajasthan 325001");
-  const phone = String(settings.support_phone ?? "+91-9057760469");
-  const email = String(settings.support_email ?? "support@gaugram.in");
-  const hours = String(settings.business_hours ?? "9:00 AM – 9:00 PM");
-  const lat = Number(settings.store_latitude) || 25.18;
-  const lng = Number(settings.store_longitude) || 75.86;
+  // Shared with the Store Locator page so the two can never disagree.
+  const store = storeInfoFromSettings(settings);
+  const address = store.address;
+  const phone = store.phone;
+  const email = store.email;
+  const hours = store.hours;
+  const lat = store.latitude ?? FALLBACK_COORDS.latitude;
+  const lng = store.longitude ?? FALLBACK_COORDS.longitude;
 
   const socials = [
     { key: "facebook_url", icon: "fa-brands fa-facebook-f" },

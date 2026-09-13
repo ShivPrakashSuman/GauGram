@@ -1,6 +1,6 @@
 "use client";
 
-import { SafeImage } from "@/components/ui/SafeImage";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { TemplateCarousel } from "@/components/ui/TemplateCarousel";
 import { PersonSocialLinks } from "@/components/layout/PersonSocialLinks";
 import type { SocialLinks } from "@/types/social";
@@ -33,15 +33,11 @@ export function TeamSection({ members }: TeamSectionProps) {
             {members.map((member, i) => {
               const name = member.user?.name ?? "Team member";
               const role = member.designation ?? "";
-              const image =
-                member.avatar?.url ??
-                member.user?.avatar ??
-                "/assets/images/teams/team-1.png";
-                // const socialLinks = (member as { socialLinks?: SocialLinks }).socialLinks;
+              const image = member.avatar?.url ?? member.user?.avatar;
               return (
                 <div key={member._id} className={`team-items box-hover ${i === 1 ? "active" : ""}`}>
                   <div className="bd-team-img">
-                    <SafeImage src={image} alt={name} width={280} height={320} />
+                    <PersonAvatar src={image} name={name} width={280} height={320} />
                   </div>
                   <div className="bd-team-content">
                     <h3 className="team-title">{name}</h3>

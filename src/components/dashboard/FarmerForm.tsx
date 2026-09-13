@@ -8,6 +8,8 @@ import type { AvatarField, DashboardFarmer } from "@/lib/dashboard/entities";
 import { SocialLinksField } from "./SocialLinksField";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import type { SocialLinks } from "@/types/social";
+import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/utils";
 
 interface FarmerFormProps {
   farmerId?: string;
@@ -52,6 +54,7 @@ export function FarmerForm({ farmerId }: FarmerFormProps) {
           socialLinks: (f as DashboardFarmer & { socialLinks?: SocialLinks }).socialLinks || {},
         })
       )
+      .catch(() => toast.error("Failed to load farmer"))
       .finally(() => setLoading(false));
   }, [farmerId]);
 
@@ -66,6 +69,7 @@ export function FarmerForm({ farmerId }: FarmerFormProps) {
       const { password, ...rest } = form;
       const payload = {
         ...rest,
+        email: form.email.trim(),
         defaultFatRate: Number(form.defaultFatRate),
         // Also sent when editing — that is the only way to give a farmer who
         // was imported without one access to their payments page.
@@ -73,7 +77,12 @@ export function FarmerForm({ farmerId }: FarmerFormProps) {
       };
       if (isEdit && farmerId) await putApi(`/farmers/${farmerId}`, payload);
       else await postApi("/farmers", payload);
+      toast.success(isEdit ? "Farmer updated" : "Farmer created");
       window.location.href = farmerId ? `/dashboard/farmers/${farmerId}` : "/dashboard/farmers";
+    } catch (err) {
+      // A rejected save used to escape the handler entirely: the page showed no
+      // error at all and the browser reported an unhandled rejection.
+      toast.error(getApiErrorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -91,6 +100,20 @@ export function FarmerForm({ farmerId }: FarmerFormProps) {
         <div>
           <label className="dash-label">Phone *</label>
           <input className="dash-input" required value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+        </div>
+        <div className="col-span-full">
+          <label className="dash-label">Email (optional)</label>
+          <input
+            className="dash-input"
+            type="email"
+            value={form.email}
+            onChange={(e) => set("email", e.target.value)}
+            placeholder="farmer@example.com"
+          />
+          <p className="text-xs text-gray-500 mt-1">
+            Leave blank if they don&apos;t have one — they sign in with their phone number, and can
+            add or change their own email later from My Profile.
+          </p>
         </div>
         <div className="col-span-full">
           <label className="dash-label">

@@ -119,16 +119,16 @@ export function Header() {
             <div className="main-header">
               <div className="main_header_left">
                 <Link href="/" className="logo">
-                  <img src="/assets/images/logo.png" className="dark-logo" alt="GauGram" width={190} />
-                  <img src="/assets/images/white-logo.png" className="white-logo" alt="GauGram" width={190} />
+                  <img src="/assets/images/logo-sm.webp" className="dark-logo" alt="GauGram" width={190} />
+                  <img src="/assets/images/white-logo-sm.webp" className="white-logo" alt="GauGram" width={190} />
                 </Link>
               </div>
               <div className="main_header_center">
                 <nav className="main-navigation">
                   <div className="logo p-3 d-lg-none">
                     <Link href="/" className="logo">
-                      <img src="/assets/images/logo.png" className="dark-logo" alt="GauGram" width={190}/>
-                      <img src="/assets/images/white-logo.png" className="white-logo" alt="GauGram" width={190}/>
+                      <img src="/assets/images/logo-sm.webp" className="dark-logo" alt="GauGram" width={190}/>
+                      <img src="/assets/images/white-logo-sm.webp" className="white-logo" alt="GauGram" width={190}/>
                     </Link>
                   </div>
                   <ul className="nav navbar-nav">

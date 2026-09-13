@@ -3,6 +3,7 @@
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { useCartStore } from "@/stores/cart-store";
 import { useAuthStore } from "@/stores/auth-store";
+import { useMounted } from "@/hooks/useMounted";
 import { formatPrice } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -26,6 +27,7 @@ export default function CheckoutPage() {
   const { items, subtotal, tax, deliveryFee, couponDiscount, total, clearCart, setDeliveryFee } =
     useCartStore();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const mounted = useMounted();
   const router = useRouter();
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
@@ -167,6 +169,23 @@ export default function CheckoutPage() {
       if (!awaitingRazorpay) setLoading(false);
     }
   };
+
+  // Until the cart has rehydrated from localStorage it is empty on both sides,
+  // and announcing "your cart is empty" against the server's HTML is what
+  // triggers a hydration mismatch — and would flash the wrong message at
+  // someone who does have items.
+  if (!mounted) {
+    return (
+      <>
+        <Breadcrumb title="Checkout" />
+        <section className="bd-py-default">
+          <div className="container text-center">
+            <p>Loading your cart…</p>
+          </div>
+        </section>
+      </>
+    );
+  }
 
   if (!items.length) {
     return (

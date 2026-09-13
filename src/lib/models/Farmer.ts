@@ -2,10 +2,10 @@ import mongoose, { Schema, models } from 'mongoose';
 
 const farmerSchema = new Schema({
   user: { type: Schema.Types.ObjectId, ref: 'User' },
-  farmerCode: { type: String, unique: true, sparse: true },
+  farmerCode: { type: String, trim: true },
   name: { type: String, required: true },
   phone: { type: String, required: true, index: true },
-  email: String,
+  email: { type: String, lowercase: true, trim: true },
   address: String,
   village: String,
   bankAccount: String,
@@ -20,6 +20,14 @@ const farmerSchema = new Schema({
   createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
   tenantId: { type: Schema.Types.ObjectId, ref: 'User', index: true, default: null },
 }, { timestamps: true });
+
+// Unique only among farmers that actually carry a code. A plain `sparse` index
+// still indexes an explicit `null`, and the index living on this collection was
+// built without either option — see scripts/fix-code-indexes.mjs.
+farmerSchema.index(
+  { farmerCode: 1 },
+  { unique: true, partialFilterExpression: { farmerCode: { $type: 'string' } } }
+);
 
 const Farmer = models.Farmer || mongoose.model('Farmer', farmerSchema);
 export default Farmer;

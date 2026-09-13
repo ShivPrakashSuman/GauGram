@@ -284,7 +284,12 @@ html[data-dashboard-theme="dark"] body.light-mode .logo .dark-logo {
    content: "";
    position: absolute;
    inset: 0;
-   background-image: url('../images/main-slider/shap1.svg');
+   /* Was shap1.svg — 5.3 MB, and an SVG in name only: a single full-resolution
+      PNG base64'd inside one. Every page paid for it. Since it is drawn at
+      `blur(15px)` and 0.6 opacity, none of that resolution survives to the
+      screen, so this is the same artwork at 320px wide: 12.7 KB, identical
+      once blurred. */
+   background-image: url('../images/main-slider/hero-glow.webp');
    background-repeat: no-repeat;
    background-position: center;
    background-size: cover;
@@ -464,6 +469,15 @@ html[data-dashboard-theme="dark"] body.light-mode .logo .dark-logo {
    color: #fff !important;
 }
 
+/* A product already on the wishlist. The rule above forces `#fff !important`
+   for as long as the cursor is anywhere on the card, so this needs both a
+   higher specificity and its own !important to stay visible — otherwise
+   clicking the heart appears to do nothing. */
+.social-icon .plus-btn>button i.fa-heart.is-wishlisted {
+   background-color: var(--bd-primary);
+   color: #fff !important;
+}
+
 .social-icon ul {
    max-width: 50px;
    margin: 0 auto;
@@ -523,6 +537,17 @@ html[data-dashboard-theme="dark"] body.light-mode .logo .dark-logo {
    transform: translateY(8px);
 }
 
+/* Touch devices never fire :hover, so the cart and quick-view actions would
+   stay permanently hidden. Show them outright there instead. */
+@media (hover: none) {
+
+   .best-selling-items .social-icon ul {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(8px);
+   }
+}
+
 .team-items .social-icon ul {
    display: block !important;
 }
@@ -560,8 +585,54 @@ html[data-dashboard-theme="dark"] body.light-mode .logo .dark-logo {
    margin-top: 24px;
 }
 
-.best-food-items .bd-menu-content {
-   margin-top: 24px;
+/* Grid-card actions. Unlike the carousel card's `.social-icon` corner stack,
+   these sit in a plain row above ORDER NOW: nothing is hover-gated, so all
+   three work on touch, and nothing overlaps the product image. The circle is
+   drawn on the <i> rather than the control so the heart <button> — which
+   carries Bootstrap's `bg-transparent` — matches the cart button and the
+   quick-view link. */
+.product-actions {
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   gap: 10px;
+   margin-top: 16px;
+}
+
+.product-actions>a,
+.product-actions>button {
+   padding: 0;
+   border: 0;
+   background: transparent;
+   line-height: 0;
+}
+
+.product-actions i {
+   width: 34px;
+   height: 34px;
+   line-height: 34px;
+   text-align: center;
+   font-size: 15px;
+   display: inline-block;
+   border-radius: 50%;
+   background: #fff;
+   color: var(--bd-primary);
+   transition: all .4s ease-in-out;
+}
+
+.product-actions>a:hover i,
+.product-actions>a:focus i,
+.product-actions>button:hover i,
+.product-actions>button:focus i {
+   background-color: var(--bd-primary);
+   color: #fff;
+}
+
+/* Already on the wishlist: filled heart on a solid circle. Kept above the
+   hover rule so the state does not disappear while the cursor is on it. */
+.product-actions i.fa-heart.is-wishlisted {
+   background-color: var(--bd-primary);
+   color: #fff;
 }
 
 .best-food-items .bd-menu-img .circle-shape,
@@ -1227,6 +1298,32 @@ html[data-dashboard-theme="dark"] body.light-mode .logo .dark-logo {
    object-position: bottom;
    transform: scale(1.001) translateX(-50%);
    transition: var(--bd-transition);
+}
+
+/*
+ * Stands in for a team member or farmer with no picture on file — their initial
+ * on a brand-tinted disc. Fills the same square the <img> would, so the card
+ * keeps its height whether or not there is a photo.
+ */
+.person-avatar-fallback {
+   position: absolute;
+   inset: 0;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   border-radius: 50%;
+   background: color-mix(in srgb, var(--bd-primary) 12%, transparent);
+   color: var(--bd-primary);
+   font-size: clamp(2.5rem, 9vw, 4.5rem);
+   font-weight: 700;
+   line-height: 1;
+   user-select: none;
+   transition: var(--bd-transition);
+}
+
+.box-hover:hover .person-avatar-fallback,
+.box-hover:focus-within .person-avatar-fallback {
+   background: color-mix(in srgb, var(--bd-primary) 20%, transparent);
 }
 
 /*=== End: Teams Section =====*/

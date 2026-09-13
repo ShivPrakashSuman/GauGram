@@ -16,3 +16,25 @@ export function rangeFromQuery(request: Request) {
 
   return { start, end };
 }
+
+/**
+ * The same-length window immediately before `start`.
+ *
+ * "₹42,000 this month" says nothing on its own; "₹42,000, up 12% on the month
+ * before" is the sentence an owner can act on.
+ */
+export function previousRange(start: Date, end: Date) {
+  const span = end.getTime() - start.getTime();
+  const prevEnd = new Date(start.getTime() - 1);
+  const prevStart = new Date(prevEnd.getTime() - span);
+  return { start: prevStart, end: prevEnd };
+}
+
+/**
+ * Day buckets for a short window, month buckets for a long one — a year of
+ * daily points is unreadable on a chart this size.
+ */
+export function bucketFormat(start: Date, end: Date) {
+  const days = (end.getTime() - start.getTime()) / 86_400_000;
+  return days > 92 ? '%Y-%m' : '%Y-%m-%d';
+}

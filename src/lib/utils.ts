@@ -34,6 +34,20 @@ export function formatPrice(amount: number, currency = "INR") {
   }).format(amount);
 }
 
+/**
+ * A date in the `YYYY-MM-DD` shape `<input type="date">` wants, read in local
+ * time.
+ *
+ * `toISOString().slice(0, 10)` looks like the same thing and is not: it converts
+ * to UTC first, so in IST the 1st of a month comes back as the last day of the
+ * previous one, and "today" reads as yesterday until half past five in the
+ * morning. Every date default here goes through this instead.
+ */
+export function toDateInput(date: Date = new Date()) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 export function formatDate(date: string | Date) {
   return new Intl.DateTimeFormat("en-IN", {
     day: "numeric",

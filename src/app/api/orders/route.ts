@@ -6,6 +6,7 @@ import {
   buildListQuery, paginationOf, ok, fail, requireUser,
 } from '@/lib/api-crud';
 import { priceCart, decrementStock, makeOrderNumber } from '@/lib/order-pricing';
+import { deliveryQuote } from '@/lib/delivery-quote';
 import { paymentConfig } from '@/lib/app-settings';
 import { createRazorpayOrder } from '@/lib/razorpay';
 
@@ -31,12 +32,29 @@ export async function GET(request: Request) {
       if (customer) filter.customer = customer;
     }
 
-    const [items, total] = await Promise.all([
+    // `?date=2026-09-09` for one day's takings, or `?from=&to=` for a range.
+    // The till needs "what has this shift sold" without pulling every order.
+    const day = searchParams.get('date');
+    const from = day || searchParams.get('from');
+    const to = searchParams.get('to');
+    if (from || to) {
+      const range: Record<string, Date> = {};
+      if (from) range.$gte = new Date(`${from}T00:00:00`);
+      if (day) range.$lt = new Date(new Date(`${day}T00:00:00`).getTime() + 86_400_000);
+      else if (to) range.$lt = new Date(new Date(`${to}T00:00:00`).getTime() + 86_400_000);
+      if (Object.values(range).every((d) => !Number.isNaN(d.getTime()))) {
+        filter.createdAt = range;
+      }
+    }
+
+    const [items, total, summed] = await Promise.all([
       Order.find(filter)
-        // A list never needs the delivery code or its hash. `code` is already
-        // `select: false`; excluding the whole subtree keeps the hash out too,
-        // and out of anything that later renders this payload.
-        .select('-deliveryOtp')
+        // A list never needs the delivery code or its hash, so both are dropped
+        // by name. Excluding the whole `deliveryOtp` subtree looks tidier but
+        // collides with the schema's own `select: false` on `deliveryOtp.code`,
+        // and mongoose rejects the query outright ("Path collision at
+        // deliveryOtp.code") — which took every order list down with it.
+        .select('-deliveryOtp.code -deliveryOtp.codeHash')
         .populate('customer', 'name phone')
         .populate('user', 'name phone')
         .sort(sort)
@@ -44,9 +62,18 @@ export async function GET(request: Request) {
         .limit(limit)
         .lean(),
       Order.countDocuments(filter),
+      // Totals for the whole filter, not just the page on screen — a till
+      // showing "today: 3 sales" from a paginated slice would be a lie.
+      Order.aggregate([
+        { $match: filter },
+        { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },
+      ]),
     ]);
 
-    return ok(items, 'Fetched', { pagination: paginationOf(total, page, limit) });
+    return ok(items, 'Fetched', {
+      pagination: paginationOf(total, page, limit),
+      summary: { count: summed[0]?.count ?? 0, total: Math.round((summed[0]?.total ?? 0) * 100) / 100 },
+    });
   } catch (error: any) {
     return fail(error.message);
   }
@@ -69,7 +96,30 @@ export async function POST(request: Request) {
       return fail('Online payment is not configured yet — please choose cash on delivery', 400);
     }
 
-    const { items, subtotal, gstAmount, total } = await priceCart(body.items, body.discount);
+    // No discount is taken from the request. There is no coupon system on the
+    // storefront (`setCoupon` in the cart store is never called with an amount),
+    // and `priceCart` subtracts whatever it is given — so a posted
+    // `{"discount": 99999}` clamped the total to 0 and bought the cart for free.
+    // A manual discount stays a counter-staff action, on the POS route.
+    const { items, subtotal, gstAmount, total } = await priceCart(body.items, 0);
+
+    // Charged from the same helper that quoted it at checkout, never from the
+    // body: the checkout page sends no `deliveryCharge` at all, so the fee shown
+    // in the order summary was silently dropped from every online order.
+    const quote = await deliveryQuote(
+      Number(body.deliveryAddress?.lat),
+      Number(body.deliveryAddress?.lng)
+    );
+    if (quote.configured && quote.distanceKm !== null && !quote.allowed) {
+      return fail(
+        `Sorry, you are ${quote.distanceKm} km away and we deliver within ${quote.maxRadiusKm} km`,
+        400
+      );
+    }
+    if (quote.minimumOrder > 0 && subtotal < quote.minimumOrder) {
+      return fail(`Minimum order is ₹${quote.minimumOrder}`, 400);
+    }
+    const deliveryCharge = quote.deliveryFee;
 
     // Accounts that predate the signup hook have no profile yet, so make one on
     // the way through rather than leaving the order unattached.
@@ -96,9 +146,9 @@ export async function POST(request: Request) {
       items,
       subtotal,
       gstAmount,
-      deliveryCharge: Number(body.deliveryCharge) || 0,
-      discount: Number(body.discount) || 0,
-      total: total + (Number(body.deliveryCharge) || 0),
+      deliveryCharge,
+      discount: 0,
+      total: total + deliveryCharge,
       paymentMethod: method,
       paymentStatus: 'pending',
       status: 'Pending',

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { toast } from "sonner";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/stores/cart-store";
@@ -33,6 +34,76 @@ export function ProductCard({ product, variant = "carousel", active }: ProductCa
       gstPercent: product.gstPercent,
     });
   };
+
+  // `inWishlist` is still the pre-toggle value here, so the message describes
+  // what the click just did.
+  const handleWishlist = () => {
+    toggleWishlist(product);
+    toast.success(inWishlist ? "Removed from wishlist" : "Added to wishlist");
+  };
+
+  // Solid vs outline heart carries the wishlist state, not colour alone: the
+  // carousel card's `.box-hover:hover` rule forces the icon to `#fff !important`,
+  // so a colour-only cue is invisible for as long as the cursor is on the card —
+  // which is always, at the moment of the click.
+  //
+  // The `mounted` guard is what keeps hydration honest, and *every* rendered
+  // attribute has to use it. The wishlist store is `persist` with
+  // `skipHydration`, so the server always renders "not wishlisted" and the
+  // client only learns otherwise once `providers.tsx` rehydrates — reading the
+  // raw store value in markup makes the first client render disagree with the
+  // server's HTML.
+  const wishlisted = mounted && inWishlist;
+
+  const wishlistBtn = (
+    <button
+      type="button"
+      className="border-0 bg-transparent p-0"
+      onClick={handleWishlist}
+      aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+      aria-pressed={wishlisted}
+    >
+      <i
+        className={`${wishlisted ? "fa-solid" : "fa-regular"} fa-heart ${
+          wishlisted ? "is-wishlisted" : ""
+        }`}
+      />
+    </button>
+  );
+
+  const cartBtn = (
+    <button type="button" onClick={handleAdd} aria-label="Add to cart">
+      <i className="fa fa-cart-shopping" />
+    </button>
+  );
+
+  const viewLink = (
+    <Link href={`/shop/${product._id}`} aria-label={`View ${product.name}`}>
+      <i className="fa fa-eye" />
+    </Link>
+  );
+
+  // The carousel card keeps the theme's corner stack: the heart is always
+  // visible, the rest slide out of `.social-icon ul` on hover.
+  const floatingActions = (
+    <div className="social-icon">
+      <span className="plus-btn">{wishlistBtn}</span>
+      <ul>
+        <li>{cartBtn}</li>
+        <li>{viewLink}</li>
+      </ul>
+    </div>
+  );
+
+  // The grid card lays them out as a plain row above ORDER NOW instead. Nothing
+  // is hover-gated, so all three work on touch, and nothing overlaps the image.
+  const rowActions = (
+    <div className="product-actions">
+      {wishlistBtn}
+      {cartBtn}
+      {viewLink}
+    </div>
+  );
 
   if (variant === "grid") {
     return (
@@ -68,6 +139,7 @@ export function ProductCard({ product, variant = "carousel", active }: ProductCa
               </del>
             )}
           </div>
+          {rowActions}
           <button type="button" className="btn btn-primary mt-2" onClick={handleAdd}>
             ORDER NOW <i className="bi bi-arrow-right" />
           </button>
@@ -105,28 +177,7 @@ export function ProductCard({ product, variant = "carousel", active }: ProductCa
             </del>
           )}
         </div>
-        <div className="social-icon">
-          <span className="plus-btn">
-            <button
-              type="button"
-              className="border-0 bg-transparent p-0"
-              onClick={() => toggleWishlist(product)}
-              aria-label={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
-            >
-              <i className={`fa fa-heart ${mounted && inWishlist ? "text-primary" : ""}`} />
-            </button>
-          </span>
-          <ul>
-            <li>
-              <button type="button" onClick={handleAdd} aria-label="Add to cart">
-                <i className="fa fa-cart-shopping" />
-              </button>
-            </li>
-            <li>
-              <Link href={`/shop/${product._id}`}><i className="fa fa-eye" /></Link>
-            </li>
-          </ul>
-        </div>
+        {floatingActions}
         <button type="button" className="btn btn-primary" onClick={handleAdd}>
           ORDER NOW <i className="bi bi-arrow-right" />
         </button>

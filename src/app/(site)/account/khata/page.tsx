@@ -23,7 +23,18 @@ interface Month {
 interface Ledger {
   customer: { name: string; phone?: string };
   months: Month[];
-  summary: { totalBilled: number; totalPaid: number; outstanding: number; monthsTracked: number };
+  currentMonth: Month;
+  previousDue: number;
+  summary: {
+    totalBilled: number;
+    totalPaid: number;
+    outstanding: number;
+    monthsTracked: number;
+    currentMonthBilled: number;
+    currentMonthPaid: number;
+    currentMonthDue: number;
+    previousDue: number;
+  };
   deliveries: {
     _id: string;
     deliveryDate: string;
@@ -147,12 +158,24 @@ export default function MyKhataPage() {
               <div className="col-lg-4">
                 <aside className="widget widget-contact">
                   <h5 className="mb-3">{data.customer.name}</h5>
+                  {/* Split the way it is asked about at the counter: the old
+                      balance first, then what has been taken this month. */}
                   <div className="d-flex justify-content-between mb-2">
-                    <span className="text-muted">Total billed</span>
-                    <strong>{formatPrice(data.summary.totalBilled)}</strong>
+                    <span className="text-muted">Earlier months due</span>
+                    <strong>{formatPrice(data.summary.previousDue)}</strong>
                   </div>
                   <div className="d-flex justify-content-between mb-2">
-                    <span className="text-muted">Paid</span>
+                    <span className="text-muted">{data.currentMonth.label}</span>
+                    <strong>
+                      {formatPrice(data.summary.currentMonthDue)}
+                      <span className="text-muted fw-normal small">
+                        {" "}
+                        of {formatPrice(data.summary.currentMonthBilled)}
+                      </span>
+                    </strong>
+                  </div>
+                  <div className="d-flex justify-content-between mb-2">
+                    <span className="text-muted">Paid so far</span>
                     <strong>{formatPrice(data.summary.totalPaid)}</strong>
                   </div>
                   <hr />
