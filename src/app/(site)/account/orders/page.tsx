@@ -7,6 +7,7 @@ import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { useAuthStore } from "@/stores/auth-store";
 import { fetchPaginatedApi } from "@/lib/api";
 import { formatDate, formatPrice } from "@/lib/utils";
+import styles from "@/components/account/account.module.css";
 
 interface MyOrder {
   _id: string;
@@ -34,7 +35,11 @@ export default function MyOrdersPage() {
     }
     (async () => {
       try {
-        const { items } = await fetchPaginatedApi<MyOrder>("/orders", { limit: 50, sortOrder: "desc" });
+        const { items } = await fetchPaginatedApi<MyOrder>("/orders", {
+          mine: "true",
+          limit: 50,
+          sortOrder: "desc",
+        });
         setOrders(items);
       } catch {
         setOrders([]);
@@ -47,56 +52,83 @@ export default function MyOrdersPage() {
   return (
     <>
       <Breadcrumb title="My Orders" />
-      <section className="bd-py-default">
+      <section className={styles.section}>
         <div className="container">
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <h4 className="mb-0">My Orders</h4>
-            <Link href="/account" className="btn btn-outline-secondary btn-sm">
-              ← Account
-            </Link>
-          </div>
-
-          {loading ? (
-            <p className="text-muted">Loading…</p>
-          ) : orders.length === 0 ? (
-            <div className="text-center py-5">
-              <p className="text-muted">You haven&apos;t placed any orders yet.</p>
-              <Link href="/shop" className="btn btn-primary mt-2">
-                Start shopping
+          <div className={styles.card}>
+            <div className={styles.cardHeader}>
+              <div>
+                <h4 className={styles.cardTitle}>My Orders</h4>
+                <p className={styles.cardSub}>All personal storefront orders and receipts</p>
+              </div>
+              <Link href="/account" className={styles.actionBtnOutline}>
+                ← Back to Account
               </Link>
             </div>
-          ) : (
-            <div className="table-responsive">
-              <table className="table align-middle">
-                <thead>
-                  <tr>
-                    <th>Order</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th>Payment</th>
-                    <th className="text-end">Total</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {orders.map((o) => (
-                    <tr key={o._id}>
-                      <td className="fw-medium">{o.orderNumber}</td>
-                      <td>{formatDate(o.createdAt)}</td>
-                      <td>{o.status}</td>
-                      <td className="text-capitalize">{o.paymentStatus ?? "—"}</td>
-                      <td className="text-end">{formatPrice(o.total ?? 0)}</td>
-                      <td className="text-end">
-                        <Link href={`/account/orders/${o._id}`} className="btn btn-sm btn-outline-primary">
-                          View
-                        </Link>
-                      </td>
+
+            {loading ? (
+              <div className={`${styles.skeletonBox} animate-pulse`} />
+            ) : orders.length === 0 ? (
+              <div className={styles.emptyState}>
+                <p style={{ marginBottom: 14 }}>You haven&apos;t placed any orders yet.</p>
+                <Link href="/shop" className={styles.actionBtnPrimary}>
+                  Start Shopping →
+                </Link>
+              </div>
+            ) : (
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Order #</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                      <th>Payment</th>
+                      <th style={{ textAlign: "right" }}>Total</th>
+                      <th style={{ textAlign: "right" }}>Details</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  </thead>
+                  <tbody>
+                    {orders.map((o) => (
+                      <tr key={o._id}>
+                        <td className={styles.cellBold}>{o.orderNumber}</td>
+                        <td>{formatDate(o.createdAt)}</td>
+                        <td>
+                          <span
+                            className={`${styles.statusPill} ${
+                              o.status === "delivered"
+                                ? styles.statusSuccess
+                                : o.status === "cancelled"
+                                ? styles.statusNeutral
+                                : styles.statusOrange
+                            }`}
+                          >
+                            {o.status?.replace("_", " ")}
+                          </span>
+                        </td>
+                        <td>
+                          <span
+                            className={`${styles.statusPill} ${
+                              o.paymentStatus === "paid" ? styles.statusSuccess : styles.statusWarning
+                            }`}
+                          >
+                            {o.paymentStatus ?? "pending"}
+                          </span>
+                        </td>
+                        <td className={styles.cellBold} style={{ textAlign: "right" }}>
+                          {formatPrice(o.total ?? 0)}
+                        </td>
+                        <td style={{ textAlign: "right" }}>
+                          <Link href={`/account/orders/${o._id}`} className={styles.actionBtnOutline}>
+                            View
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         </div>
       </section>
     </>

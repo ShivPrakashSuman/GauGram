@@ -1,5 +1,6 @@
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getCmsSection } from "@/lib/services/cms";
 
 
@@ -34,10 +35,13 @@ export default async function FaqPage() {
       <Breadcrumb title="FAQ" />
       <section className="bd-py-default">
         <div className="container">
-          <div className="title-area text-center mb-5">
-            <div className="sub-title wow fadeInUp">Help Center</div>
-            <h1 className="title wow fadeInUp">Frequently Asked Questions</h1>
-          </div>
+          <SectionHeading
+            subTitle="Help Center"
+            title="Frequently Asked Questions"
+            as="h1"
+            accentWords={2}
+            className="mb-5"
+          />
           <div className="row justify-content-center">
             <div className="col-lg-8">
               <FaqAccordion items={faqs} />

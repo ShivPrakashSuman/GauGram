@@ -1,4 +1,5 @@
 import { ProductCard } from "@/components/products/ProductCard";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { Product } from "@/types";
 
 interface PopularProductsSectionProps {
@@ -9,10 +10,7 @@ export function PopularProductsSection({ products }: PopularProductsSectionProps
   return (
     <section className="best-food-section bd-py-default">
       <div className="container">
-        <div className="title-area">
-          <div className="sub-title text-center wow fadeInUp">Best Foods</div>
-          <h1 className="title wow fadeInUp">Popular Food Items</h1>
-        </div>
+        <SectionHeading subTitle="Best Foods" title="Popular Food Items" accentWords={2} className="mb-4" />
         <div className="card-wrap">
           <div className="row">
             {products.slice(0, 8).map((product) => (

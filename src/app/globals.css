@@ -1590,8 +1590,10 @@ body.dark-mode .route-loading__mark {
 }
 
 .gg-app-eyebrow {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
+  width: 100%;
   gap: 12px;
   margin-bottom: 20px;
   max-width: 100%;
@@ -1627,10 +1629,11 @@ body.dark-mode .route-loading__mark {
 }
 
 .gg-app-title {
-  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-family: var(--bd-font-sans-serif, "Poppins", system-ui, sans-serif);
+  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
   font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
   color: #18181b;
   margin-bottom: 18px;
 }
@@ -2291,6 +2294,9 @@ body.dark-mode .gg-store-btn--outline {
   .gg-app-copy {
     text-align: center;
   }
+  .gg-app-copy .gg-app-eyebrow {
+    justify-content: center !important;
+  }
   .gg-app-desc {
     margin-inline: auto;
   }
@@ -2401,10 +2407,11 @@ body.dark-mode .gg-store-btn--outline {
 }
 
 .gg-testi-title {
-  font-size: clamp(1.9rem, 3.6vw, 2.85rem);
+  font-family: var(--bd-font-sans-serif, "Poppins", system-ui, sans-serif);
+  font-size: clamp(1.6rem, 2.7vw, 2.15rem);
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
   color: #18181b;
   margin-bottom: 16px;
 }
@@ -2692,10 +2699,11 @@ body.dark-mode .gg-testi-card__text {
 }
 
 .gg-about-title {
-  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+  font-family: var(--bd-font-sans-serif, "Poppins", system-ui, sans-serif);
+  font-size: clamp(1.6rem, 2.7vw, 2.15rem);
   font-weight: 800;
-  line-height: 1.16;
-  letter-spacing: -0.02em;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
   color: #18181b;
   margin-bottom: 16px;
 }
@@ -2909,5 +2917,422 @@ body.dark-mode .gg-about-story-list span {
   }
   .gg-about-btn:hover {
     transform: none;
+  }
+}
+
+/* ------------------------------------------------- Unified Section Heading */
+
+.gg-section-head {
+  display: block;
+  width: 100%;
+  text-align: center;
+  margin: 0 auto 14px;
+}
+
+.gg-section-head--start {
+  text-align: left;
+  margin-inline: 0;
+}
+
+.gg-app-eyebrow--start {
+  justify-content: flex-start;
+}
+
+.gg-section-head .gg-app-eyebrow {
+  margin-bottom: 14px;
+}
+
+.gg-section-title {
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  font-family: var(--bd-font-sans-serif, "Poppins", system-ui, sans-serif);
+  font-size: clamp(1.5rem, 2.5vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: #18181b;
+  text-wrap: balance;
+}
+
+.gg-section-head--start .gg-section-title {
+  text-align: left;
+  margin-inline: 0;
+}
+
+.gg-section-desc {
+  max-width: 540px;
+  margin: 16px auto 0;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: #52525b;
+}
+
+.gg-section-head--start .gg-section-desc {
+  margin-inline: 0;
+}
+
+body.dark-mode .gg-section-title {
+  color: #ffffff;
+}
+
+body.dark-mode .gg-section-desc {
+  color: #cbd5e1;
+}
+
+@media (max-width: 767.98px) {
+  .gg-app-eyebrow__pill {
+    font-size: 11px;
+    padding: 5px 12px;
+  }
+  .gg-app-eyebrow__line {
+    width: 20px;
+  }
+}
+
+/* ------------------------------------------------ Storefront Account Hub */
+
+.gg-account-section {
+  position: relative;
+  padding: 48px 0 80px;
+  background: linear-gradient(180deg, #fffaf6 0%, #ffffff 28%, #ffffff 100%);
+}
+
+.gg-account-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 26px 28px;
+  background: linear-gradient(135deg, #ffffff 0%, #fff6ef 62%, #ffece0 100%);
+  border: 1px solid rgba(255, 89, 23, 0.16);
+  box-shadow: 0 14px 36px rgba(24, 24, 27, 0.05);
+  margin-bottom: 24px;
+}
+
+.gg-account-hero__glow {
+  position: absolute;
+  right: -60px;
+  top: -80px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 89, 23, 0.16) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.gg-account-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--bd-primary, #ff5917), #ff7c43);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 10px 22px rgba(255, 89, 23, 0.28);
+}
+
+.gg-account-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: capitalize;
+  color: var(--bd-primary, #ff5917);
+  background: rgba(255, 89, 23, 0.1);
+  border: 1px solid rgba(255, 89, 23, 0.22);
+}
+
+.gg-account-tabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #f0e6de;
+  box-shadow: 0 6px 20px rgba(24, 24, 27, 0.035);
+  margin-bottom: 24px;
+}
+
+.gg-account-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #52525b;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.gg-account-tab:hover {
+  color: var(--bd-primary, #ff5917);
+  background: rgba(255, 89, 23, 0.06);
+}
+
+.gg-account-tab.is-active {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--bd-primary, #ff5917) 0%, #ff7438 100%);
+  box-shadow: 0 8px 18px rgba(255, 89, 23, 0.24);
+}
+
+.gg-account-tab__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(255, 89, 23, 0.14);
+  color: var(--bd-primary, #ff5917);
+}
+
+.gg-account-tab.is-active .gg-account-tab__badge {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.gg-account-card {
+  background: #ffffff;
+  border: 1px solid #efe6df;
+  border-radius: 20px;
+  padding: 22px 24px;
+  box-shadow: 0 10px 28px rgba(24, 24, 27, 0.04);
+}
+
+.gg-account-card__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #18181b;
+  margin: 0;
+}
+
+.gg-account-stat {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #efe6df;
+  border-radius: 18px;
+  padding: 18px 20px;
+  height: 100%;
+  box-shadow: 0 8px 24px rgba(24, 24, 27, 0.035);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.gg-account-stat:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 89, 23, 0.3);
+  box-shadow: 0 14px 30px rgba(255, 89, 23, 0.08);
+}
+
+.gg-account-stat--highlight {
+  background: linear-gradient(135deg, #fff6ef 0%, #ffffff 100%);
+  border-color: rgba(255, 89, 23, 0.28);
+}
+
+.gg-account-stat__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #71717a;
+  margin-bottom: 6px;
+}
+
+.gg-account-stat__value {
+  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #18181b;
+}
+
+.gg-account-stat__sub {
+  font-size: 0.8rem;
+  color: #71717a;
+  margin-top: 4px;
+}
+
+.gg-account-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 1px solid #f1e9e2;
+}
+
+.gg-account-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.gg-account-table thead th {
+  background: #fff8f3;
+  color: #52525b;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1e9e2;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.gg-account-table tbody td {
+  padding: 13px 16px;
+  border-bottom: 1px solid #f5efe9;
+  color: #27272a;
+  vertical-align: middle;
+}
+
+.gg-account-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.gg-account-table tbody tr:hover {
+  background: #fffaf6;
+}
+
+.gg-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.gg-status-pill--success {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+
+.gg-status-pill--warning {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+.gg-status-pill--orange {
+  background: rgba(255, 89, 23, 0.12);
+  color: #c2410c;
+}
+
+.gg-status-pill--neutral {
+  background: #f4f4f5;
+  color: #52525b;
+}
+
+.gg-account-info-chip {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff9f5;
+  border: 1px solid #f2e4da;
+}
+
+.gg-account-info-chip__label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #71717a;
+}
+
+.gg-account-info-chip__val {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #18181b;
+}
+
+body.dark-mode .gg-account-section {
+  background: linear-gradient(180deg, #16181c 0%, #121417 100%);
+}
+
+body.dark-mode .gg-account-hero {
+  background: linear-gradient(135deg, #1f2228 0%, #261d19 100%);
+  border-color: rgba(255, 89, 23, 0.25);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-mode .gg-account-tabs,
+body.dark-mode .gg-account-card,
+body.dark-mode .gg-account-stat {
+  background: #1b1e23;
+  border-color: #2b2f38;
+  box-shadow: none;
+}
+
+body.dark-mode .gg-account-stat--highlight {
+  background: linear-gradient(135deg, #271f1c 0%, #1b1e23 100%);
+  border-color: rgba(255, 89, 23, 0.38);
+}
+
+body.dark-mode .gg-account-card__title,
+body.dark-mode .gg-account-stat__value,
+body.dark-mode .gg-account-info-chip__val {
+  color: #f4f4f5;
+}
+
+body.dark-mode .gg-account-tab {
+  color: #a1a1aa;
+}
+
+body.dark-mode .gg-account-table-wrap {
+  border-color: #2b2f38;
+}
+
+body.dark-mode .gg-account-table thead th {
+  background: #23272e;
+  color: #a1a1aa;
+  border-bottom-color: #2b2f38;
+}
+
+body.dark-mode .gg-account-table tbody td {
+  color: #e4e4e7;
+  border-bottom-color: #252930;
+}
+
+body.dark-mode .gg-account-table tbody tr:hover {
+  background: rgba(255, 89, 23, 0.05);
+}
+
+body.dark-mode .gg-account-info-chip {
+  background: #22262c;
+  border-color: #2f343d;
+}
+
+@media (max-width: 767.98px) {
+  .gg-account-section {
+    padding: 28px 0 56px;
+  }
+  .gg-account-hero {
+    padding: 20px 18px;
+  }
+  .gg-account-card {
+    padding: 18px 16px;
+  }
+  .gg-account-tab {
+    padding: 8px 14px;
+    font-size: 0.84rem;
   }
 }

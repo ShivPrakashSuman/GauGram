@@ -2,6 +2,7 @@
 
 import { TemplateCarousel } from "@/components/ui/TemplateCarousel";
 import { ProductCard } from "@/components/products/ProductCard";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { Product } from "@/types";
 
 interface BestSellingSectionProps {
@@ -13,10 +14,7 @@ export function BestSellingSection({ products }: BestSellingSectionProps) {
   return (
     <section className="best-selling-section bd-py-default">
       <div className="container">
-        <div className="title-area">
-          <div className="sub-title text-center wow fadeInUp">Popular Dishes</div>
-          <h1 className="title wow fadeInUp">Best Selling Dishes</h1>
-        </div>
+        <SectionHeading subTitle="Popular Dishes" title="Best Selling Dishes" accentWords={2} />
         <div className="card-wrap mt-3 mt-md-4 mt-lg-5">
           <TemplateCarousel
             className="popular-food-slider"

@@ -22,10 +22,12 @@ export async function GET(request: Request) {
       baseFilter: { isDeleted: { $ne: true } },
     });
 
-    // Customers may only ever see their own orders; staff see everything, and
-    // may narrow to one customer with ?customer=.
+    // Customers always only see their own orders; staff see everything unless
+    // `?mine=true` is passed (for their personal storefront purchases), or they
+    // filter to a specific customer with `?customer=`.
     const isStaff = ADMIN_ROLES.includes(user!.role as never);
-    if (!isStaff) {
+    const mineOnly = searchParams.get('mine') === 'true';
+    if (!isStaff || mineOnly) {
       filter.user = user!.id;
     } else {
       const customer = searchParams.get('customer');

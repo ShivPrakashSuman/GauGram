@@ -8,6 +8,8 @@ import { Breadcrumb } from "@/components/layout/Breadcrumb";
 
 import { SafeImage } from "@/components/ui/SafeImage";
 
+import { SectionHeading } from "@/components/ui/SectionHeading";
+
 import { useWishlistStore } from "@/stores/wishlist-store";
 
 import { useCartStore } from "@/stores/cart-store";
@@ -68,14 +70,7 @@ export default function WishlistPage() {
         <div className="container">
 
           <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-
-            <div className="title-area text-start mb-0">
-
-              <div className="sub-title">Saved items</div>
-
-              <h2 className="title mb-0">My Wishlist</h2>
-
-            </div>
+            <SectionHeading subTitle="Saved items" title="My Wishlist" align="start" accentWords={1} />
 
             {mounted && items.length > 0 && (
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { formatPrice } from "@/lib/utils";
 import type { Category, Product } from "@/types";
 
@@ -53,10 +54,7 @@ export function FoodMenuSection({ products, categories = [] }: FoodMenuSectionPr
   return (
     <section className="food-menu-section bd-py-default">
       <div className="container">
-        <div className="title-area">
-          <div className="sub-title text-center wow fadeInUp">Best Food Menu</div>
-          <h1 className="title wow fadeInUp">Our Best foods menus</h1>
-        </div>
+        <SectionHeading subTitle="Best Food Menu" title="Our Best Foods Menus" accentWords={2} />
         <div className="card-wrap mt-3 mt-md-4 mt-lg-5">
           <div className="row">
             <div className="col-12">

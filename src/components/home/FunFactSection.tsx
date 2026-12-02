@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { PublicStats, SiteStats } from "@/lib/services/cms";
 
 interface FunFact {
@@ -23,8 +24,8 @@ function Counter({ target, suffix }: { target: number; suffix?: string }) {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) {
-      setValue(target);
-      return;
+      const id = requestAnimationFrame(() => setValue(target));
+      return () => cancelAnimationFrame(id);
     }
 
     const run = () => {
@@ -89,8 +90,11 @@ export function FunFactSection({
     <section className="funfact-section">
       <div className="container">
         <div className="funfact-head">
-          <span className="funfact-eyebrow">GauGram in numbers</span>
-          <h2 className="funfact-title">Trusted by our neighbourhood</h2>
+          <SectionHeading
+            subTitle="GauGram in numbers"
+            title="Trusted by our neighbourhood"
+            accentWords={2}
+          />
         </div>
 
         <div className="funfact-grid">
@@ -125,20 +129,47 @@ export function FunFactSection({
           margin-bottom: clamp(2rem, 4vw, 3rem);
         }
         .funfact-eyebrow {
-          display: inline-block;
-          font-size: 0.72rem;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 6px 15px;
+          border-radius: 999px;
+          background: #ffffff;
+          border: 1px solid rgba(255, 89, 23, 0.28);
+          box-shadow: 0 6px 18px rgba(255, 89, 23, 0.08);
+          font-size: 11.5px;
           font-weight: 700;
-          letter-spacing: 0.18em;
+          letter-spacing: 0.1em;
           text-transform: uppercase;
-          color: #f97316;
-          margin-bottom: 0.6rem;
+          color: var(--bd-primary, #ff5917);
+          margin-bottom: 14px;
+        }
+        .funfact-eyebrow::before {
+          content: "";
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: var(--bd-primary, #ff5917);
+          box-shadow: 0 0 0 3px rgba(255, 89, 23, 0.18);
+          flex-shrink: 0;
         }
         .funfact-title {
-          font-size: clamp(1.4rem, 3.4vw, 2.1rem);
-          font-weight: 700;
-          color: #1f2937;
+          font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          line-height: 1.15;
+          color: #18181b;
           margin: 0;
           text-wrap: balance;
+        }
+        .funfact-title::after {
+          content: "";
+          display: block;
+          width: 68px;
+          height: 4px;
+          margin: 12px auto 0;
+          border-radius: 999px;
+          background: linear-gradient(90deg, var(--bd-primary, #ff5917) 0%, #ff8a54 100%);
         }
 
         /*

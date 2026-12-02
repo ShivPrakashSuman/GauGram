@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
-import { BrandMark } from "@/components/ui/BrandMark";
+import { AccentUnderlineSvg, SectionEyebrow } from "@/components/ui/SectionHeading";
 import { AboutSection } from "@/components/home/AboutSection";
 import { TeamSection } from "@/components/home/TeamSection";
 import { FarmersSection } from "@/components/home/FarmersSection";
@@ -32,32 +32,13 @@ export default async function AboutPage() {
           <div className="row align-items-center gy-4">
             <div className="col-lg-6">
               <div className="gg-about-page__copy">
-                <div className="gg-app-eyebrow">
-                  <span className="gg-app-eyebrow__line" aria-hidden="true" />
-                  <span className="gg-app-eyebrow__pill">
-                    <BrandMark className="gg-app-eyebrow__mark" />
-                    <span>ABOUT GAUGRAM</span>
-                  </span>
-                  <span className="gg-app-eyebrow__line" aria-hidden="true" />
-                </div>
+                <SectionEyebrow label="ABOUT GAUGRAM" align="start" />
 
                 <h1 className="gg-about-title mb-3">
                   Premium Dairy &amp; Bakery{" "}
                   <span className="gg-app-title__accent">
                     Since Day One.
-                    <svg
-                      viewBox="0 0 180 14"
-                      fill="none"
-                      className="gg-app-title__underline"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M3 10C48 3 122 2 177 8"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                      />
-                    </svg>
+                    <AccentUnderlineSvg />
                   </span>
                 </h1>
 

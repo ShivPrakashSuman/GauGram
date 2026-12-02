@@ -55,3 +55,10 @@ export function formatDate(date: string | Date) {
     year: "numeric",
   }).format(new Date(date));
 }
+
+/** Hide internal synthetic phone-login addresses (`@phone.gaugram.local`) in client UIs. */
+export function displayEmail(email?: string | null) {
+  const trimmed = (email ?? "").trim();
+  if (!trimmed || trimmed.toLowerCase().endsWith("@phone.gaugram.local")) return "";
+  return trimmed;
+}

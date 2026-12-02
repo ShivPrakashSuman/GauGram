@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BrandMark } from "@/components/ui/BrandMark";
+import { AccentUnderlineSvg, SectionEyebrow, splitAccentTitle } from "@/components/ui/SectionHeading";
 import { getHomepageSettings, parseHomepageAbout } from "@/lib/services/cms";
 
 // Editable from the homepage CMS section; the copy below is what shows until
@@ -13,19 +13,10 @@ const FALLBACK = {
   buttonLink: "/about",
 };
 
-function splitAccentTitle(title: string) {
-  const words = title.trim().split(/\s+/);
-  if (words.length <= 2) return { lead: "", accent: title };
-  return {
-    lead: words.slice(0, -2).join(" ") + " ",
-    accent: words.slice(-2).join(" "),
-  };
-}
-
 export async function AboutSection() {
   const cms = parseHomepageAbout((await getHomepageSettings()) as Record<string, unknown>);
   const about = { ...FALLBACK, ...Object.fromEntries(Object.entries(cms).filter(([, v]) => v)) };
-  const { lead, accent } = splitAccentTitle(about.title);
+  const { lead, accent } = splitAccentTitle(about.title, 2);
 
   return (
     <section className="about-us-section about-us-home gg-about-section">
@@ -74,32 +65,13 @@ export async function AboutSection() {
 
         <div className="container position-relative">
           <div className="gg-about-card wow fadeInUp">
-            <div className="gg-app-eyebrow">
-              <span className="gg-app-eyebrow__line" aria-hidden="true" />
-              <span className="gg-app-eyebrow__pill">
-                <BrandMark className="gg-app-eyebrow__mark" />
-                <span>{about.subtitle}</span>
-              </span>
-              <span className="gg-app-eyebrow__line" aria-hidden="true" />
-            </div>
+            <SectionEyebrow label={about.subtitle} />
 
             <h2 className="gg-about-title">
               {lead}
               <span className="gg-app-title__accent">
                 {accent}
-                <svg
-                  viewBox="0 0 180 14"
-                  fill="none"
-                  className="gg-app-title__underline"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3 10C48 3 122 2 177 8"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                <AccentUnderlineSvg />
               </span>
             </h2>
 

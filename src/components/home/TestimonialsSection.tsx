@@ -1,6 +1,6 @@
 "use client";
 
-import { BrandMark } from "@/components/ui/BrandMark";
+import { AccentUnderlineSvg, SectionEyebrow } from "@/components/ui/SectionHeading";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { TemplateCarousel } from "@/components/ui/TemplateCarousel";
 import type { Testimonial } from "@/types";
@@ -29,32 +29,13 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
 
       <div className="container position-relative">
         <div className="gg-testi-head">
-          <div className="gg-app-eyebrow">
-            <span className="gg-app-eyebrow__line" aria-hidden="true" />
-            <span className="gg-app-eyebrow__pill">
-              <BrandMark className="gg-app-eyebrow__mark" />
-              <span>CUSTOMER STORIES</span>
-            </span>
-            <span className="gg-app-eyebrow__line" aria-hidden="true" />
-          </div>
+          <SectionEyebrow label="CUSTOMER STORIES" />
 
           <h2 className="gg-testi-title">
             Loved by families{" "}
             <span className="gg-app-title__accent">
               near you.
-              <svg
-                viewBox="0 0 180 14"
-                fill="none"
-                className="gg-app-title__underline"
-                aria-hidden="true"
-              >
-                <path
-                  d="M3 10C48 3 122 2 177 8"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <AccentUnderlineSvg />
             </span>
           </h2>
 

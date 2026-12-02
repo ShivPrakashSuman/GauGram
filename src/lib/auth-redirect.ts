@@ -6,14 +6,14 @@
  * one of them would silently route people wrong everywhere else. Everything
  * imports it from here now.
  */
-const STAFF_ROLES = ['super_admin', 'admin', 'employee', 'farmer'];
+const STAFF_ROLES = ['super_admin', 'admin'];
 
-/** Anyone whose home is the dashboard rather than the storefront account page. */
+/** Anyone whose home is the main admin dashboard rather than the storefront account page. */
 export function isStaffRole(role?: string) {
   return STAFF_ROLES.includes(role || '');
 }
 
-/** The landing page for a role: staff go to the dashboard, buyers to My Account. */
+/** The landing page for a role: admins go to the dashboard; farmers, employees, and customers go to My Account. */
 export function homeForRole(role?: string) {
   return isStaffRole(role) ? '/dashboard' : '/account';
 }

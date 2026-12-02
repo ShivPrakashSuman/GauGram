@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { TemplateCarousel } from "@/components/ui/TemplateCarousel";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { formatDate } from "@/lib/utils";
 import type { BlogPost } from "@/types";
 
@@ -16,11 +17,12 @@ export function BlogSection({ posts }: BlogSectionProps) {
   return (
     <section id="post-section" className="post-section bd-py-default">
       <div className="container">
-        <div className="title-area">
-          <div className="sub-title text-center wow fadeInUp">Our Blog</div>
-          <h1 className="title wow fadeInUp">Food Blogs</h1>
-          <p>Latest news, recipes, and tips from GauGram Dairy & Bakery</p>
-        </div>
+        <SectionHeading
+          subTitle="Our Blog"
+          title="Food Blogs"
+          description="Latest news, recipes, and tips from GauGram Dairy & Bakery"
+          accentWords={1}
+        />
         <div className="card-wrap mt-3 mt-md-4 mt-lg-5">
           <TemplateCarousel
             className="post-carousel owl-carousel owl-theme"

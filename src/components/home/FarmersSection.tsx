@@ -1,6 +1,7 @@
 "use client";
 
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TemplateCarousel } from "@/components/ui/TemplateCarousel";
 import type { PublicFarmer } from "@/lib/services/cms";
 import { PersonSocialLinks } from "@/components/layout/PersonSocialLinks";
@@ -16,10 +17,7 @@ export function FarmersSection({ farmers }: FarmersSectionProps) {
   return (
     <section className="team-section bd-py-default farmer-section">
       <div className="container">
-        <div className="title-area">
-          <div className="sub-title text-center wow fadeInUp">Our Farmers</div>
-          <h1 className="title wow fadeInUp">Partner Farmers</h1>
-        </div>
+        <SectionHeading subTitle="Our Farmers" title="Partner Farmers" accentWords={1} />
         <div className="card-wrap mt-3 mt-md-4 mt-lg-5">
           <TemplateCarousel
             className="team-slider"

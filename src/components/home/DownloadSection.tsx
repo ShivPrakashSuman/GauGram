@@ -1,4 +1,4 @@
-import { BrandMark } from "@/components/ui/BrandMark";
+import { AccentUnderlineSvg, SectionEyebrow } from "@/components/ui/SectionHeading";
 import { getHomepageSettings, parseAppDownload } from "@/lib/services/cms";
 import type { Product } from "@/types";
 import {
@@ -35,14 +35,7 @@ export async function DownloadSection({ products = [] }: DownloadSectionProps) {
           {/* Left Column: Brand Pill, Headline, Store Buttons, Features */}
           <div className="col-lg-6">
             <div className="gg-app-copy">
-              <div className="gg-app-eyebrow">
-                <span className="gg-app-eyebrow__line" aria-hidden="true" />
-                <span className="gg-app-eyebrow__pill">
-                  <BrandMark className="gg-app-eyebrow__mark" />
-                  <span>{badge}</span>
-                </span>
-                <span className="gg-app-eyebrow__line" aria-hidden="true" />
-              </div>
+              <SectionEyebrow label={badge} align="start" />
 
               {rawTitle ? (
                 <h2 className="gg-app-title">{rawTitle}</h2>
@@ -53,19 +46,7 @@ export async function DownloadSection({ products = [] }: DownloadSectionProps) {
                   Just a{" "}
                   <span className="gg-app-title__accent">
                     tap away.
-                    <svg
-                      viewBox="0 0 180 14"
-                      fill="none"
-                      className="gg-app-title__underline"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M3 10C48 3 122 2 177 8"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                      />
-                    </svg>
+                    <AccentUnderlineSvg />
                   </span>
                 </h2>
               )}

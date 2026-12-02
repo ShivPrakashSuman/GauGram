@@ -1,6 +1,7 @@
 "use client";
 
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TemplateCarousel } from "@/components/ui/TemplateCarousel";
 import { PersonSocialLinks } from "@/components/layout/PersonSocialLinks";
 import type { SocialLinks } from "@/types/social";
@@ -16,10 +17,7 @@ export function TeamSection({ members }: TeamSectionProps) {
   return (
     <section className="team-section bd-py-default">
       <div className="container">
-        <div className="title-area">
-          <div className="sub-title text-center wow fadeInUp">Best Team</div>
-          <h1 className="title wow fadeInUp">Our Teams</h1>
-        </div>
+        <SectionHeading subTitle="Best Team" title="Our Teams" accentWords={1} />
         <div className="card-wrap mt-3 mt-md-4 mt-lg-5">
           <TemplateCarousel
             className="team-slider"

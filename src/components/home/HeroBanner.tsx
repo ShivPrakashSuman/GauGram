@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { SectionEyebrow } from "@/components/ui/SectionHeading";
 import { TemplateCarousel } from "@/components/ui/TemplateCarousel";
 import type { BannerSlide } from "@/types";
 
@@ -25,7 +26,9 @@ export function HeroBanner({ slides }: HeroBannerProps) {
               <div className="row gy-5 gy-md-0 align-items-center">
                 <div className="col-lg-6 col-md-6 col-12">
                   <div className="banner-content">
-                    <span className="sub-title wow fadeInUp">{slide.subTitle}</span>
+                    {slide.subTitle && (
+                      <SectionEyebrow label={slide.subTitle} align="start" className="mb-3" />
+                    )}
                     <h1 className="title wow fadeInUp">
                       {slide.title} <span className="text-primary">{slide.highlight}</span>
                     </h1>

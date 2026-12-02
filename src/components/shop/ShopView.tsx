@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ProductCard } from "@/components/products/ProductCard";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { api } from "@/lib/api";
 import { normalizeProduct, type ApiProduct } from "@/lib/product-utils";
 import type { Category, Product } from "@/types";
@@ -204,10 +205,7 @@ export function ShopView() {
   return (
     <section className="best-food-section bd-py-default shop-page">
       <div className="container">
-        <div className="title-area">
-          <div className="sub-title text-center">Our Products</div>
-          <h1 className="title">Shop</h1>
-        </div>
+        <SectionHeading subTitle="Our Products" title="Fresh From Our Store" accentWords={2} className="mb-5" />
         <div className="d-lg-none mb-3">
           <button
             type="button"

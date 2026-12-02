@@ -43,7 +43,7 @@ export async function GET(request: Request) {
         // Stated explicitly so a client never has to hardcode the role rules.
         permissions: {
           canOrder: true,
-          canUseDashboard: ADMIN_ROLES.includes(role as never) || role === 'farmer',
+          canUseDashboard: MANAGER_ROLES.includes(role as never),
           canUsePos: ADMIN_ROLES.includes(role as never),
           canManageBusiness: MANAGER_ROLES.includes(role as never),
           canSeeOwnMilkLedger: role === 'farmer',

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TemplateCarousel } from "@/components/ui/TemplateCarousel";
 import type { Category } from "@/types";
 
@@ -31,10 +32,7 @@ export function CategorySection({ categories = [] }: CategorySectionProps) {
   return (
     <section className="category-section bd-py-default1">
       <div className="container">
-        <div className="title-area">
-          <div className="sub-title text-center wow fadeInUp">Category</div>
-          <h1 className="title wow fadeInUp">Our Top Category</h1>
-        </div>
+        <SectionHeading subTitle="Category" title="Our Top Category" accentWords={1} />
         <div className="card-wrap mt-3 mt-md-4 mt-lg-5">
           <TemplateCarousel
             className="category-slider"
