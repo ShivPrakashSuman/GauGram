@@ -67,8 +67,8 @@ export function Sidebar({ open, onClose }: SidebarProps) {
     >
       <div className="border-b border-white/10 flex items-center justify-between shrink-0">
         <Link href="/dashboard" className="logo mx-auto">
-          <img src="/assets/images/logo-sm.webp" className="dark-logo" alt="GauGram" width={200} />
-          <img src="/assets/images/white-logo-sm.webp" className="white-logo" alt="GauGram" width={200} />
+          <img src="/assets/images/logo-sm.webp" className="dark-logo" alt="GauGram" width={200} height={66} />
+          <img src="/assets/images/white-logo-sm.webp" className="white-logo" alt="GauGram" width={200} height={68} />
         </Link>
         <button
           type="button"

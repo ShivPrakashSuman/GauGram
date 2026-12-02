@@ -1,15 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Sidebar } from "./Sidebar";
 import { DashboardHeader } from "./DashboardHeader";
 
-interface DashboardShellProps {
-  title: string;
-  children: React.ReactNode;
+interface DashboardShellContextValue {
+  insideLayout: boolean;
+  setTitle: (title: string) => void;
 }
 
-export function DashboardShell({ title, children }: DashboardShellProps) {
+const DashboardShellContext = createContext<DashboardShellContextValue>({
+  insideLayout: false,
+  setTitle: () => {},
+});
+
+function DashboardChrome({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
@@ -50,4 +61,40 @@ export function DashboardShell({ title, children }: DashboardShellProps) {
       </div>
     </div>
   );
+}
+
+/**
+ * Mounted once in `src/app/dashboard/layout.tsx` so Sidebar, DashboardHeader,
+ * theme state, and notification polling persist across dashboard navigations.
+ */
+export function DashboardLayoutShell({ children }: { children: React.ReactNode }) {
+  const [title, setTitle] = useState("Dashboard");
+  const ctx = useMemo(() => ({ insideLayout: true, setTitle }), []);
+
+  return (
+    <DashboardShellContext.Provider value={ctx}>
+      <DashboardChrome title={title}>{children}</DashboardChrome>
+    </DashboardShellContext.Provider>
+  );
+}
+
+interface DashboardShellProps {
+  title: string;
+  children: React.ReactNode;
+}
+
+export function DashboardShell({ title, children }: DashboardShellProps) {
+  const ctx = useContext(DashboardShellContext);
+
+  useEffect(() => {
+    if (ctx.insideLayout) {
+      ctx.setTitle(title);
+    }
+  }, [ctx, title]);
+
+  if (ctx.insideLayout) {
+    return <>{children}</>;
+  }
+
+  return <DashboardChrome title={title}>{children}</DashboardChrome>;
 }

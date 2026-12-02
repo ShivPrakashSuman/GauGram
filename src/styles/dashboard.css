@@ -481,6 +481,23 @@ html[data-dashboard-theme="light"] .dashboard-sidebar {
   background: #fff;
 }
 
+/* Sidebar logo theme switching — self-contained so /dashboard/* does not load storefront styles.css */
+.dashboard-root .logo .dark-logo {
+  display: none;
+}
+
+.dashboard-root .logo .white-logo {
+  display: block;
+}
+
+html[data-dashboard-theme="light"] .dashboard-root .logo .dark-logo {
+  display: block;
+}
+
+html[data-dashboard-theme="light"] .dashboard-root .logo .white-logo {
+  display: none;
+}
+
 @media (max-width: 575px) {
   h5 {
     font-size: 14px;

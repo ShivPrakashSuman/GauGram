@@ -64,7 +64,14 @@ export default async function ProductDetailPage({
             <div className="col-lg-6">
               <div className="best-food-items">
                 <div className="bd-menu-img">
-                  <img src={image} alt={product.name} />
+                  <SafeImage
+                    src={image}
+                    alt={product.name}
+                    width={540}
+                    height={540}
+                    sizes="(max-width: 991px) 100vw, 540px"
+                    priority
+                  />
                 </div>
               </div>
             </div>

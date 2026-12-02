@@ -110,13 +110,23 @@ export function ProductCard({ product, variant = "carousel", active }: ProductCa
       <div className="best-food-items">
         <div className="bd-menu-img">
           <Link href={`/shop/${product._id}`}>
-            <SafeImage src={image} alt={product.name} width={280} height={280} />
+            <SafeImage
+              src={image}
+              alt={product.name}
+              width={280}
+              height={280}
+              sizes="(max-width: 576px) 100vw, (max-width: 992px) 50vw, 280px"
+            />
           </Link>
           <div className="circle-shape">
             <img
               className="circle360"
               src="/assets/images/food-items/circleShape.png"
               alt=""
+              width={174}
+              height={174}
+              loading="lazy"
+              decoding="async"
             />
           </div>
         </div>
@@ -152,13 +162,23 @@ export function ProductCard({ product, variant = "carousel", active }: ProductCa
     <div className={`best-selling-items box-hover ${active ? "active" : ""}`}>
       <div className="bd-menu-img">
         <Link href={`/shop/${product._id}`}>
-          <SafeImage src={image} alt={product.name} width={300} height={300} />
+          <SafeImage
+            src={image}
+            alt={product.name}
+            width={300}
+            height={300}
+            sizes="(max-width: 576px) 100vw, (max-width: 992px) 50vw, 300px"
+          />
         </Link>
         <div className="circle-shape">
           <img
             className="circle360"
             src="/assets/images/food-items/circleShape.png"
             alt=""
+            width={174}
+            height={174}
+            loading="lazy"
+            decoding="async"
           />
         </div>
       </div>
@@ -183,7 +203,7 @@ export function ProductCard({ product, variant = "carousel", active }: ProductCa
         </button>
       </div>
       <div className="fire">
-        <img src="/assets/images/fire.png" alt="" />
+        <img src="/assets/images/fire.png" alt="" width={300} height={28} loading="lazy" decoding="async" />
       </div>
     </div>
   );

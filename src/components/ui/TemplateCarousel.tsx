@@ -17,6 +17,7 @@ interface TemplateCarouselProps {
   spaceBetween?: number;
   loop?: boolean;
   autoplay?: boolean;
+  pagination?: boolean;
   breakpoints?: Record<number, { slidesPerView?: number; spaceBetween?: number }>;
   children: React.ReactNode[];
 }
@@ -28,6 +29,7 @@ export function TemplateCarousel({
   spaceBetween = 20,
   loop = true,
   autoplay = true,
+  pagination = false,
   breakpoints,
   children,
 }: TemplateCarouselProps) {
@@ -66,6 +68,7 @@ export function TemplateCarousel({
       spaceBetween={spaceBetween}
       loop={enableLoop}
       rewind={enableRewind}
+      pagination={pagination && slideCount > 1 ? { clickable: true } : false}
       watchOverflow
       observer
       observeParents

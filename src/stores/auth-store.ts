@@ -28,7 +28,7 @@ export function useAuthStore<T>(selector?: (state: AuthState) => T): any {
     logout: async () => {
       const { signOut } = await import("@/lib/auth-client");
       await signOut();
-      window.location.href = "/login";
+      window.location.assign("/login");
     },
     setUser: () => {}, // No-op for now, session updates handle it
     fetchMe: async () => {} // No-op, useSession automatically refetches on focus

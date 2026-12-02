@@ -53,7 +53,7 @@ export function TeamSection({ members }: TeamSectionProps) {
                     </div>
                   </div>
                   <div className="fire">
-                    <img src="/assets/images/fire.png" alt="" />
+                    <img src="/assets/images/fire.png" alt="" width={300} height={28} loading="lazy" decoding="async" />
                   </div>
                 </div>
               );

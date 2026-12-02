@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Toaster } from "sonner";
 import { Providers } from "./providers";
 import "./globals.css";
-import { TemplateStyles } from "@/components/layout/TemplateStyles";
 
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 const DESCRIPTION =
@@ -47,7 +46,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <TemplateStyles />
+        <link rel="icon" type="image/png" href="/assets/images/favicon.ico" />
       </head>
       <body className="light-mode" suppressHydrationWarning>
         {/*

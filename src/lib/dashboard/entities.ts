@@ -239,6 +239,14 @@ export interface HomepageSettings {
   showTeam?: boolean;
   showBlog?: boolean;
   showFarmerHighlights?: boolean;
+  appDownload?: {
+    enabled?: boolean;
+    badge?: string;
+    title?: string;
+    description?: string;
+    playStoreUrl?: string;
+    appStoreUrl?: string;
+  };
 }
 
 export const EXPENSE_CATEGORIES = [

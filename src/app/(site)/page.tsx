@@ -140,7 +140,7 @@ export default async function HomePage() {
       {showTestimonials && testimonials.length > 0 && (
         <TestimonialsSection testimonials={testimonials} />
       )}
-      <DownloadSection />
+      <DownloadSection products={menuProducts} />
       {showBlog && blogs.length > 0 && <BlogSection posts={blogs} />}
       <SiteEngagementPopup />
     </>

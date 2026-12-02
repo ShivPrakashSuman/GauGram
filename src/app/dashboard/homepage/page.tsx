@@ -22,6 +22,14 @@ export default function HomepageCmsPage() {
     showBlog: true,
     showFarmerHighlights: true,
     offers: [],
+    appDownload: {
+      enabled: true,
+      badge: "GAUGRAM ON THE GO",
+      title: "",
+      description: "",
+      playStoreUrl: "",
+      appStoreUrl: "",
+    },
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -37,12 +45,21 @@ export default function HomepageCmsPage() {
       const homeData = homepage as Record<string, unknown>;
       const raw = heroData.slides as SlideRow[] | undefined;
       setSlides(Array.isArray(raw) ? raw : []);
+      const appDl = (homeData.appDownload as HomepageSettings["appDownload"]) || {};
       setSettings({
         showTestimonials: homeData.showTestimonials !== false,
         showTeam: homeData.showTeam !== false,
         showBlog: homeData.showBlog !== false,
         showFarmerHighlights: Boolean(homeData.showFarmerHighlights),
         offers: Array.isArray(homeData.offers) ? (homeData.offers as HomepageOffer[]) : [],
+        appDownload: {
+          enabled: appDl.enabled !== false,
+          badge: appDl.badge ?? "GAUGRAM ON THE GO",
+          title: appDl.title ?? "",
+          description: appDl.description ?? "",
+          playStoreUrl: appDl.playStoreUrl ?? "",
+          appStoreUrl: appDl.appStoreUrl ?? "",
+        },
       });
     } finally {
       setLoading(false);
@@ -50,7 +67,10 @@ export default function HomepageCmsPage() {
   }, []);
 
   useEffect(() => {
-    load();
+    const id = setTimeout(() => {
+      void load();
+    }, 0);
+    return () => clearTimeout(id);
   }, [load]);
 
   function addSlide() {
@@ -114,6 +134,82 @@ export default function HomepageCmsPage() {
                 {label}
               </label>
             ))}
+          </div>
+        </div>
+
+        <div className="dash-card">
+          <h3 className="font-semibold mb-4">Download Our App section</h3>
+          <div className="space-y-3">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={settings.appDownload?.enabled !== false}
+                onChange={(e) =>
+                  setSettings((s) => ({
+                    ...s,
+                    appDownload: { ...s.appDownload, enabled: e.target.checked },
+                  }))
+                }
+              />
+              Show Download App section on homepage
+            </label>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <input
+                className="dash-input"
+                placeholder="Badge (e.g. GAUGRAM ON THE GO)"
+                value={settings.appDownload?.badge ?? ""}
+                onChange={(e) =>
+                  setSettings((s) => ({
+                    ...s,
+                    appDownload: { ...s.appDownload, badge: e.target.value },
+                  }))
+                }
+              />
+              <input
+                className="dash-input"
+                placeholder="Headline override (blank = Fresh goodness. Just a tap away.)"
+                value={settings.appDownload?.title ?? ""}
+                onChange={(e) =>
+                  setSettings((s) => ({
+                    ...s,
+                    appDownload: { ...s.appDownload, title: e.target.value },
+                  }))
+                }
+              />
+              <input
+                className="dash-input"
+                placeholder="Google Play Store URL"
+                value={settings.appDownload?.playStoreUrl ?? ""}
+                onChange={(e) =>
+                  setSettings((s) => ({
+                    ...s,
+                    appDownload: { ...s.appDownload, playStoreUrl: e.target.value },
+                  }))
+                }
+              />
+              <input
+                className="dash-input"
+                placeholder="Apple App Store URL"
+                value={settings.appDownload?.appStoreUrl ?? ""}
+                onChange={(e) =>
+                  setSettings((s) => ({
+                    ...s,
+                    appDownload: { ...s.appDownload, appStoreUrl: e.target.value },
+                  }))
+                }
+              />
+            </div>
+            <input
+              className="dash-input"
+              placeholder="Subtitle description"
+              value={settings.appDownload?.description ?? ""}
+              onChange={(e) =>
+                setSettings((s) => ({
+                  ...s,
+                  appDownload: { ...s.appDownload, description: e.target.value },
+                }))
+              }
+            />
           </div>
         </div>
 

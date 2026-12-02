@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { TemplateStyles } from "@/components/layout/TemplateStyles";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -13,7 +14,9 @@ export const metadata: Metadata = {
  */
 export default function NotFound() {
   return (
-    <div className="nf-shell">
+    <>
+      <TemplateStyles />
+      <div className="nf-shell">
       <div className="nf-card">
         {/* Same two-image logo as the header — styles.css swaps them by theme. */}
         <Link href="/" className="logo nf-logo">
@@ -48,5 +51,6 @@ export default function NotFound() {
         </div>
       </div>
     </div>
+    </>
   );
 }

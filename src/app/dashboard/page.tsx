@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { DashboardAnalytics } from "@/components/dashboard/DashboardAnalytics";
-import { OrderNotificationPoller } from "@/components/dashboard/OrderNotificationPoller";
 import { useAuthStore } from "@/stores/auth-store";
 
 export default function DashboardPage() {
@@ -20,7 +19,6 @@ export default function DashboardPage() {
 
   return (
     <DashboardShell title="Analytics Overview">
-      <OrderNotificationPoller />
       <DashboardAnalytics />
     </DashboardShell>
   );

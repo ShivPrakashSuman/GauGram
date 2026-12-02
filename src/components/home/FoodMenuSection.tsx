@@ -69,7 +69,7 @@ export function FoodMenuSection({ products, categories = [] }: FoodMenuSectionPr
                     onClick={() => setActiveTab(tab.id)}
                   >
                     {tab.image && (
-                      <img src={tab.image} alt="" />
+                      <SafeImage src={tab.image} alt="" width={40} height={40} sizes="40px" />
                     )}
                     {tab.label}
                   </button>
@@ -84,9 +84,13 @@ export function FoodMenuSection({ products, categories = [] }: FoodMenuSectionPr
                     <div key={product._id} className={`${mixClass}`}>
                       <div className="food-menu">
                         <div className="food-menu_img">
-                          <img
+                          <SafeImage
                             src={product.images?.[0] || "/assets/images/food-items/item1_1.png"}
                             alt={product.name}
+                            width={92}
+                            height={92}
+                            sizes="92px"
+                            style={{ objectFit: "cover", width: "100%", height: "100%" }}
                           />
                         </div>
                         <div className="food-menu_content">

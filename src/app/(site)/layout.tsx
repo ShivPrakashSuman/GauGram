@@ -1,4 +1,5 @@
 import { SiteLayout } from "@/components/layout/SiteLayout";
+import { TemplateStyles } from "@/components/layout/TemplateStyles";
 import { getPublicSettings } from "@/lib/services/public-settings";
 
 /**
@@ -27,5 +28,10 @@ export default async function PublicLayout({
 }) {
   const settings = await getPublicSettings().catch(() => ({}));
 
-  return <SiteLayout initialSettings={settings}>{children}</SiteLayout>;
+  return (
+    <>
+      <TemplateStyles />
+      <SiteLayout initialSettings={settings}>{children}</SiteLayout>
+    </>
+  );
 }

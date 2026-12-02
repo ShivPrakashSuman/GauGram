@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Menu, LogOut, Bell, Sun, Moon } from "lucide-react";
 
+import { toast } from "sonner";
+
 import { useAuthStore } from "@/stores/auth-store";
 
 import { useRouter } from "next/navigation";
@@ -41,59 +43,76 @@ export function DashboardHeader({ title, onMenuClick }: DashboardHeaderProps) {
   const [recent, setRecent] = useState<DashboardNotification[]>([]);
 
   const panelRef = useRef<HTMLDivElement>(null);
-
-
+  const seenNotifIdsRef = useRef<Set<string>>(new Set());
+  const notifsInitializedRef = useRef(false);
+  const roleRef = useRef(user?.role);
 
   useEffect(() => {
+    roleRef.current = user?.role;
+  }, [user?.role]);
 
+  useEffect(() => {
     const saved = localStorage.getItem("dashboard-theme");
-
     const isDark = saved !== "light";
-
-    setDark(isDark);
-
     document.documentElement.setAttribute("data-dashboard-theme", isDark ? "dark" : "light");
-
+    if (!isDark) {
+      queueMicrotask(() => setDark(false));
+    }
   }, []);
-
-
 
   const loadNotifications = useCallback(async () => {
-
     try {
-
       const [countRes, list] = await Promise.all([
-
         fetchApi<{ count: number }>("/notifications/unread-count"),
-
         fetchApi<DashboardNotification[]>("/notifications", { all: "true", limit: 8 }),
-
       ]);
-
+      const items = Array.isArray(list) ? list : [];
       setUnread(countRes?.count ?? 0);
+      setRecent(items.slice(0, 6));
 
-      setRecent(Array.isArray(list) ? list.slice(0, 6) : []);
-
+      // Consolidated order-toast alert (previously polled separately every 20s by OrderNotificationPoller).
+      const isCounterStaff =
+        roleRef.current === "super_admin" ||
+        roleRef.current === "admin" ||
+        roleRef.current === "employee";
+      if (!notifsInitializedRef.current) {
+        items.forEach((n) => seenNotifIdsRef.current.add(n._id));
+        notifsInitializedRef.current = true;
+      } else if (isCounterStaff) {
+        for (const n of items) {
+          if (seenNotifIdsRef.current.has(n._id)) continue;
+          seenNotifIdsRef.current.add(n._id);
+          if (!n.isRead && (n.type === "new_order" || n.title?.toLowerCase().includes("order"))) {
+            toast.info(n.title, { description: n.message, duration: 8000 });
+          }
+        }
+      }
     } catch {
-
       setUnread(0);
-
       setRecent([]);
-
     }
-
   }, []);
 
-
-
   useEffect(() => {
-
-    void loadNotifications();
-
-    const id = setInterval(() => void loadNotifications(), 30000);
-
-    return () => clearInterval(id);
-
+    const initId = setTimeout(() => {
+      void loadNotifications();
+    }, 0);
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void loadNotifications();
+      }
+    }, 30000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void loadNotifications();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      clearTimeout(initId);
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [loadNotifications]);
 
 

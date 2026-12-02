@@ -1,10 +1,11 @@
 export function TemplateStyles() {
+  // Scoped to storefront, auth, and 404 routes (excluded from /dashboard/*).
+  // Removed unused owl.carousel.min.css and duplicate swiper-bundle.min.css
+  // (TemplateCarousel.tsx already bundles swiper/css + navigation + pagination).
   const sheets = [
     "/assets/css/animate.min.css",
     "/assets/vendor/bootstrap/css/bootstrap.min.css",
     "/assets/icone/fontawesome/css/all.min.css",
-    "/assets/vendor/OwlCarousel/owl.carousel.min.css",
-    "/assets/vendor/swiper/swiper-bundle.min.css",
     "/assets/css/default.css",
     "/assets/css/styles.css",
     "/assets/css/responsive.css",
@@ -12,16 +13,15 @@ export function TemplateStyles() {
 
   return (
     <>
-      {/* Favicon */}
-      <link rel="icon" type="image/png" href="/assets/images/favicon.ico" />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link
         href="https://fonts.googleapis.com/css2?family=Lobster&family=Poppins:wght@300;400;500;600;700&display=swap"
         rel="stylesheet"
+        precedence="default"
       />
       {sheets.map((href) => (
-        <link key={href} rel="stylesheet" href={href} />
+        <link key={href} rel="stylesheet" href={href} precedence="default" />
       ))}
     </>
   );

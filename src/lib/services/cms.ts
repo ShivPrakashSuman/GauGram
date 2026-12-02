@@ -198,7 +198,9 @@ export function parseHomepageAbout(data: Record<string, unknown>): HomepageAbout
 
 export interface AppDownload {
   enabled?: boolean;
+  badge?: string;
   title?: string;
+  description?: string;
   playStoreUrl?: string;
   appStoreUrl?: string;
 }
